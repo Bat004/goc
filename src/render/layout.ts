@@ -29,7 +29,7 @@ const NAV: { id: Section; label: string; path: string }[] = [
 
 /**
  * Badge EcoIndex statique (pas de script tiers ni d'appel d'API à chaque visite, contrairement au badge officiel).
- * La note est celle de site.yaml ; `npm run audit` signale si elle est meilleure que la mesure.
+ * La note est celle de site.yaml ; la CI mesure l'accueil avec GreenIT-Analysis (rapport greenit-report).
  */
 function ecoindexBadge(ctx: RenderContext): SafeHtml | string {
   const eco = ctx.site.ecoindex;

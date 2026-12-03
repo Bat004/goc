@@ -23,13 +23,16 @@ npm run dev                  # http://localhost:4321 : brouillons visibles, rech
 | `npm run typecheck` | vérification des types avec `tsc` 7 |
 | `npm test` | tests unitaires et d'intégration (`node:test`) |
 | `npm run check-links` | liens et ancres internes (bloquant), `-- --external` pour les liens externes |
-| `npm run audit` | axe-core (WCAG 2.2 AA) + budget de poids, requêtes, DOM et EcoIndex par page |
+| `npm run audit` | accessibilité : axe-core (WCAG 2.2 AA) sur chaque page du site construit |
+| `npm run serve` | sert `dist/` sans reconstruire (port 4322) : utilisé en CI pour la mesure EcoIndex |
 | `npm run new-pattern <id>` | nouvelle fiche à partir du modèle |
 | `npm run social-preview` | régénère `public/social-preview.png` (1280×640, README et balises Open Graph / Twitter) à partir du site construit : lancer `npm run build` avant |
 
 Variables : `BASE_PATH=/depot/` (site servi dans un sous-dossier, ex. GitHub Pages), `OUT_DIR`, `CONTENT_DIR`, `PORT`.
 
 **Whitepaper PDF** : chaque build imprime aussi toutes les fiches du build dans `dist/gang-of-coda-whitepaper-design-patterns.pdf` (couverture, sommaire cliquable, liens internes entre fiches, signets, PDF balisé), proposé en téléchargement dans le pied de page et sur l'accueil. Gabarit : `src/render/pages/white-paper.ts`, impression par Chromium : `src/pdf.ts`.
+
+**EcoIndex** : la CI mesure 3 pages représentatives (`.github/greenit-urls.yaml`) avec [GreenIT-Analysis](https://github.com/ythirion/greenit-analysis-action) et échoue sous 70/100 ; le rapport HTML est joint au run en artefact `greenit-report`.
 
 Pour écrire une fiche : voir [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -46,7 +49,7 @@ src/
   client/                3 petits scripts d'amélioration progressive, compilés par tsc 7
   styles/site.css        une seule feuille de styles
   build.ts  dev.ts  server.ts  images.ts  pdf.ts  new-pattern.ts
-scripts/                 check-links, audit (axe + EcoIndex)
+scripts/                 check-links, audit (axe), serve, social-preview
 test/                    tests node:test
 ```
 

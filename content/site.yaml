@@ -33,6 +33,6 @@ mentors:
 # Badge EcoIndex du pied de page.
 #   url   : facultatif. Par défaut, le badge mène à la dernière mesure ecoindex.fr de l'`url` du site (plus haut).
 #   grade : note affichée, de A à G : celle d'ecoindex.fr pour l'url du site
-#           (npm run audit échoue si elle est meilleure que la mesure locale de la page d'accueil).
+#           (la CI mesure aussi l'accueil avec GreenIT-Analysis : voir le rapport greenit-report).
 ecoindex:
   grade: A

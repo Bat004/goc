@@ -1,3 +1,4 @@
+/// <reference lib="dom" />
 /**
  * Génère le visuel de partage 1280×640 (README + Open Graph) : public/social-preview.png
  *
