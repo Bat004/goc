@@ -152,8 +152,8 @@ test('coloration sobre : les tokens de même couleur sont fusionnés, la couleur
   assert.ok(!/style="color:#FFFFFF"/i.test(html), 'la couleur par défaut est héritée du <pre>');
 });
 
-test('les lignes vides du code ne créent pas de span inutile', async () => {
-  const { html } = await render('```ts\nconst a = 1;\n\nconst b = 2;\n```');
-  assert.ok(!html.includes('<span class="line"></span>'), html);
-  assert.equal(html.match(/<span class="line">/g)?.length, 2);
+test('numéros de ligne : chaque ligne, même vide, a son span (compteur CSS sans saut)', async () => {
+  const { html } = await render('```ts\nconst a = 1;\n\n\nconst b = 2;\nconst c = 3;\n```');
+  assert.equal(html.match(/<span class="line">/g)?.length, 5);
+  assert.equal(html.match(/<span class="line"><\/span>/g)?.length, 2);
 });

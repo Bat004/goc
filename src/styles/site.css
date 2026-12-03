@@ -354,6 +354,14 @@ a.path__link:hover { text-decoration: underline; }
   font-family: var(--font-display); font-size: .875rem; line-height: 1.75; tab-size: 2;
 }
 .code__title + pre { border-top-left-radius: 0; }
+/* Numéros de ligne : compteur CSS (aucun nœud ajouté), ni lu par les lecteurs d'écran ni copié avec le code. */
+.code pre code { counter-reset: line; }
+.code .line { counter-increment: line; }
+.code .line::before {
+  content: counter(line); content: counter(line) / '';
+  display: inline-block; width: 2em; margin-right: 1.25em; text-align: right;
+  color: var(--on-dark-muted); opacity: .75; font-variant-numeric: tabular-nums; user-select: none; -webkit-user-select: none;
+}
 .code pre:focus-visible { outline-offset: 2px; }
 .code .line.highlighted { display: inline-block; width: calc(100% + 56px); margin-inline: -28px; padding-inline: 25px; border-left: 3px solid var(--lime); background: rgba(221, 248, 73, .12); }
 .code-tabs > * + * { margin-top: 1rem; }

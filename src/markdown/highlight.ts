@@ -40,10 +40,7 @@ export async function createCodeHighlighter(): Promise<CodeHighlighter> {
         theme: 'coda',
         transformers: [
           {
-            code(node) {
-              // Une ligne vide n'a pas besoin de son <span> : le retour à la ligne suffit.
-              node.children = node.children.filter((c) => !(c.type === 'element' && c.children.length === 0 && String(c.properties.class ?? c.properties.className) === 'line'));
-            },
+            // Chaque ligne, même vide, garde son <span class="line"> : il porte le numéro de ligne (compteur CSS).
             line(node, line) {
               compactLine(node);
               if (highlightedLines.has(line)) this.addClassToHast(node, 'highlighted');
