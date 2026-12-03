@@ -39,7 +39,7 @@ jobs:
         continue-on-error: true
       - name: Accessibilité (axe)
         run: npm run audit
-      # EcoIndex de quelques pages représentatives (.github/greenit-urls.yaml), mesuré par GreenIT-Analysis
+      # EcoIndex de la page d’accueil (.github/greenit-urls.yaml), mesuré par GreenIT-Analysis
       # dans Docker sur le site construit, servi localement. Rapport HTML en artefact « greenit-report ».
       - name: Servir le site construit
         run: |

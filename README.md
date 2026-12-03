@@ -32,7 +32,7 @@ Variables : `BASE_PATH=/depot/` (site servi dans un sous-dossier, ex. GitHub Pag
 
 **Whitepaper PDF** : chaque build imprime aussi toutes les fiches du build dans `dist/gang-of-coda-whitepaper-design-patterns.pdf` (couverture, sommaire cliquable, liens internes entre fiches, signets, PDF balisé), proposé en téléchargement dans le pied de page et sur l'accueil. Gabarit : `src/render/pages/white-paper.ts`, impression par Chromium : `src/pdf.ts`.
 
-**EcoIndex** : la CI mesure 3 pages représentatives (`.github/greenit-urls.yaml`) avec [GreenIT-Analysis](https://github.com/ythirion/greenit-analysis-action) et échoue sous 70/100 ; le rapport HTML est joint au run en artefact `greenit-report`.
+**EcoIndex** : la CI mesure la page d’accueil (`.github/greenit-urls.yaml`, d’autres pages peuvent y être ajoutées) avec [GreenIT-Analysis](https://github.com/ythirion/greenit-analysis-action) et échoue sous 70/100 ; le rapport HTML est joint au run en artefact `greenit-report`.
 
 Pour écrire une fiche : voir [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -48,7 +48,7 @@ src/
   render/                gabarits HTML (tag html`` qui échappe par défaut) et pages
   client/                3 petits scripts d'amélioration progressive, compilés par tsc 7
   styles/site.css        une seule feuille de styles
-  build.ts  dev.ts  server.ts  images.ts  pdf.ts  new-pattern.ts
+  build.ts  dev.ts  server.ts  images.ts  pdf.ts  minify.ts  new-pattern.ts
 scripts/                 check-links, audit (axe), serve, social-preview
 test/                    tests node:test
 ```

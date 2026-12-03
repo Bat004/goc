@@ -49,6 +49,66 @@ export function pruneSvg(svg: string): string {
     .replace(/<defs>\s*<\/defs>/g, '');
 }
 
+/** Découpe une feuille CSS minifiée en blocs de premier niveau (règles et @-règles avec leurs accolades). */
+function topLevelBlocks(css: string): string[] {
+  const blocks: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < css.length; i++) {
+    if (css[i] === '{') depth++;
+    else if (css[i] === '}' && --depth === 0) {
+      blocks.push(css.slice(start, i + 1).trim());
+      start = i + 1;
+    }
+  }
+  return blocks.filter(Boolean);
+}
+
+const DIAGRAM_SCOPE = '.diagram svg';
+
+/**
+ * Externalise la feuille de styles que Mermaid embarque dans chaque SVG (~7 Ko, surtout des règles
+ * pour d'autres types de diagrammes) : le sélecteur `#id-du-svg` devient `.diagram svg`, commun à tous
+ * les diagrammes, et seules les règles dont les classes existent dans le SVG sont gardées. Les règles
+ * sont ajoutées à site.css au build (une fois en cache pour tout le site). Les attributs style vides sont retirés.
+ */
+export function extractSvgStyle(svg: string): { svg: string; rules: string[] } {
+  const id = /^<svg\b[^>]*\sid="([^"]+)"/.exec(svg)?.[1];
+  if (!id) return { svg, rules: [] };
+  let css = '';
+  const out = svg
+    .replace(/<style>([\s\S]*?)<\/style>/g, (_, rules: string) => {
+      css += rules;
+      return '';
+    })
+    .replace(/\sstyle="[;\s]*"/g, '');
+  // Styles en ligne des éléments (hors <svg> racine, dont la largeur est propre au diagramme) → classes.
+  const inline = new Map<string, string>();
+  const out2 = out.replace(/<(?!svg\b)([a-zA-Z]+)\b([^>]*?)\sstyle="([^"]+)"([^>]*)>/g, (_, tag: string, before: string, style: string, after: string) => {
+    const decls = style.split(';').map((d) => d.trim().replace(/\s*:\s*/, ':')).filter(Boolean).join(';');
+    const cls = `ms-${createHash('sha256').update(decls).digest('hex').slice(0, 6)}`;
+    inline.set(cls, decls);
+    const attrs = `${before}${after}`;
+    return /\sclass="/.test(attrs)
+      ? `<${tag}${attrs.replace(/\sclass="([^"]*)"/, (_m, v: string) => ` class="${v} ${cls}"`)}>`
+      : `<${tag}${attrs} class="${cls}">`;
+  });
+  const used = new Set([...out2.matchAll(/\sclass="([^"]+)"/g)].flatMap((m) => m[1]!.split(/\s+/)));
+  const isUsed = (selector: string) => {
+    const own = selector.trim().replace(DIAGRAM_SCOPE, '');
+    return [...own.matchAll(/\.([\w-]+)/g)].every((m) => used.has(m[1]!));
+  };
+  const rules = topLevelBlocks(css.replaceAll(`#${id}`, DIAGRAM_SCOPE)).flatMap((block) => {
+    if (block.startsWith('@')) return []; // @keyframes des arêtes animées : jamais utilisées ici
+    const brace = block.indexOf('{');
+    const selectors = block.slice(0, brace).split(',').filter(isUsed);
+    return selectors.length ? [`${selectors.join(',')}${block.slice(brace)}`] : [];
+  });
+  // Un style en ligne l'emportait sur les règles de Mermaid : !important conserve cette priorité.
+  for (const [cls, decls] of inline) rules.push(`${DIAGRAM_SCOPE} .${cls}{${decls.split(';').map((d) => `${d}!important`).join(';')}}`);
+  return { svg: out2, rules };
+}
+
 /** Rend le SVG Mermaid accessible : un seul rôle « img » (titre et description issus d'accTitle / accDescr). */
 export function accessibleSvg(svg: string): string {
   return svg.replace(/<svg\b[^>]*>/, (tag) =>

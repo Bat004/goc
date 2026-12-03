@@ -94,7 +94,8 @@ test('chaque ## devient une section numérotée avec ancre stable et sommaire', 
 test('les blocs de code sont colorés au build, sans script', async () => {
   const { html, usesCodeTabs } = await render('```ts\nconst a = 1;\n```');
   assert.match(html, /<pre class="shiki[^"]*"[^>]*tabindex="0"/);
-  assert.match(html, /style="color:#DDF849"/i);
+  assert.match(html, /<span class="tk">const<\/span>/);
+  assert.ok(!html.includes('style='), `aucun style en ligne : ${html}`);
   assert.equal(usesCodeTabs, false);
 });
 
@@ -149,11 +150,19 @@ test('coloration sobre : les tokens de même couleur sont fusionnés, la couleur
   const line = /<span class="line">([\s\S]*?)<\/span><\/code>/.exec(html)?.[1] ?? '';
   const spans = line.match(/<span/g)?.length ?? 0;
   assert.ok(spans <= 3, `trop de spans (${spans}) : ${line}`);
-  assert.ok(!/style="color:#FFFFFF"/i.test(html), 'la couleur par défaut est héritée du <pre>');
+  assert.ok(!/style=/i.test(html), 'aucun style en ligne : couleurs en classes, couleur par défaut héritée du <pre>');
 });
 
 test('numéros de ligne : chaque ligne, même vide, a son span (compteur CSS sans saut)', async () => {
   const { html } = await render('```ts\nconst a = 1;\n\n\nconst b = 2;\nconst c = 3;\n```');
   assert.equal(html.match(/<span class="line">/g)?.length, 5);
   assert.equal(html.match(/<span class="line"><\/span>/g)?.length, 2);
+});
+
+test('tokenClasses : un style de token du thème devient des classes, un style inconnu reste en ligne', async () => {
+  const { tokenClasses } = await import('../src/markdown/highlight.ts');
+  assert.deepEqual(tokenClasses('color:#DDF849;font-weight:bold'), ['tk', 'tb']);
+  assert.deepEqual(tokenClasses('color:#FFFFFF;font-weight:bold'), ['tb']);
+  assert.deepEqual(tokenClasses('color:#B7AFCB;font-style:italic'), ['tc', 'ti']);
+  assert.equal(tokenClasses('color:#123456'), undefined);
 });

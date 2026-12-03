@@ -13,6 +13,8 @@ import { createCodeHighlighter, type CodeHighlighter } from './markdown/highligh
 import { createMermaidRenderer, type DiagramRenderer } from './markdown/mermaid.ts';
 import { createMarkdownRenderer, type RenderedMarkdown } from './markdown/pipeline.ts';
 import { optimizePhoto, type ResponsiveImage } from './images.ts';
+import { minifyCss, minifyHtml, minifyJs } from './minify.ts';
+import { CODE_CSS } from './markdown/highlight.ts';
 import type { Assets, RenderContext } from './render/context.ts';
 import { renderHome } from './render/pages/home.ts';
 import { renderGof } from './render/pages/gof.ts';
@@ -56,32 +58,26 @@ export async function createServices(config: BuildConfig): Promise<BuildServices
 
 const hash = (content: string | Buffer) => createHash('sha256').update(content).digest('hex').slice(0, 10);
 
-/** Minification légère et sans dépendance : commentaires et espaces superflus. */
-export function minifyCss(css: string): string {
-  return css
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/\s+/g, ' ')
-    .replace(/\s*([{}:;,>])\s*/g, '$1')
-    .replace(/;}/g, '}')
-    .trim();
-}
-
 async function writeAsset(outDir: string, name: string, ext: string, content: string): Promise<string> {
   const path = `assets/${name}.${hash(content)}.${ext}`;
   await writeFile(join(outDir, path), content);
   return path;
 }
 
-async function buildAssets(config: BuildConfig): Promise<Assets> {
+/**
+ * Une seule feuille de styles, externe et minifiée : site.css, puis les couleurs de code (thème Shiki)
+ * et les règles des diagrammes Mermaid, sorties des pages (aucun style en ligne dans le HTML).
+ */
+async function buildAssets(config: BuildConfig, diagramCss: Iterable<string>): Promise<Assets> {
   await mkdir(join(config.outDir, 'assets'), { recursive: true });
-  const css = minifyCss(await readFile(join(config.rootDir, 'src/styles/site.css'), 'utf8'));
+  const css = minifyCss([await readFile(join(config.rootDir, 'src/styles/site.css'), 'utf8'), CODE_CSS, ...new Set(diagramCss)].join('\n'));
 
   // Scripts navigateur compilés par TypeScript 7 (tsc natif), sans bundler.
   const tsc = join(config.rootDir, 'node_modules/.bin/tsc');
   await run(tsc, ['-p', join(config.rootDir, 'tsconfig.client.json')], { cwd: config.rootDir });
   const compiled = join(config.cacheDir, 'client');
   const script = async (name: 'code-tabs' | 'family-filter' | 'search') =>
-    writeAsset(config.outDir, name, 'js', await readFile(join(compiled, `${name}.js`), 'utf8'));
+    writeAsset(config.outDir, name, 'js', minifyJs(await readFile(join(compiled, `${name}.js`), 'utf8')));
 
   return {
     css: await writeAsset(config.outDir, 'site', 'css', css),
@@ -97,7 +93,7 @@ async function buildAssets(config: BuildConfig): Promise<Assets> {
 async function writePage(outDir: string, path: string, content: string): Promise<void> {
   const file = path.endsWith('.html') ? join(outDir, path) : join(outDir, path, 'index.html');
   await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, content);
+  await writeFile(file, minifyHtml(content));
 }
 
 async function indexSearch(config: BuildConfig, diag: Diagnostics): Promise<void> {
@@ -158,7 +154,7 @@ export async function build(config: BuildConfig, services?: BuildServices): Prom
     await rm(config.outDir, { recursive: true, force: true });
     await mkdir(config.outDir, { recursive: true });
     await cp(config.publicDir, config.outDir, { recursive: true });
-    const assets = await buildAssets(config);
+    const assets = await buildAssets(config, catalogue.visible.flatMap((p) => bodies.get(p.id)?.css ?? []));
 
     const photos = new Map<string, ResponsiveImage>();
     await Promise.all(

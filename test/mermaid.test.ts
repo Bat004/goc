@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { accessibleSvg, pruneSvg } from '../src/markdown/mermaid.ts';
+import { accessibleSvg, extractSvgStyle, pruneSvg } from '../src/markdown/mermaid.ts';
 
 const svg = `<svg id="d" role="graphics-document document" aria-roledescription="classDiagram"><title>T</title><style>#d{fill:red}</style>`
   + `<g><defs><marker id="d_aggregationStart"><path d="M0"/></marker></defs>`
@@ -18,4 +18,18 @@ test('pruneSvg retire les marqueurs, filtres et defs que le diagramme n’utilis
 
 test('accessibleSvg : un seul rôle img, sans rôle de document', () => {
   assert.match(accessibleSvg(svg), /^<svg role="img" id="d">/);
+});
+
+test('extractSvgStyle sort la feuille de Mermaid du SVG, la rend commune et ne garde que les règles utiles', () => {
+  const { svg, rules } = extractSvgStyle(
+    '<svg id="d-1" style="max-width: 10px;"><style>#d-1{fill:red}@keyframes dash{to{x:0}}#d-1 .used rect{stroke:blue}#d-1 .unused{fill:green}#d-1 .used,#d-1 .other{x:1}</style>'
+      + '<g class="used" style=""><text style="stroke: none" class="t">T</text><rect style="font-weight: bolder"/></g></svg>',
+  );
+  assert.ok(!svg.includes('<style'), 'plus de <style> dans le SVG');
+  assert.ok(svg.includes('style="max-width: 10px;"'), 'largeur propre au diagramme conservée');
+  assert.ok(!/<(g|text|rect)\b[^>]*style=/.test(svg), `plus de style en ligne : ${svg}`);
+  assert.match(svg, /<text class="t ms-[0-9a-f]{6}">/);
+  assert.deepEqual(rules.slice(0, 3), ['.diagram svg{fill:red}', '.diagram svg .used rect{stroke:blue}', '.diagram svg .used{x:1}']);
+  assert.ok(rules.slice(3).every((r) => /^\.diagram svg \.ms-[0-9a-f]{6}\{[^}]*!important\}$/.test(r)), rules.join('\n'));
+  assert.ok(rules.some((r) => r.includes('stroke:none!important')));
 });
