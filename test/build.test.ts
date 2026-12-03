@@ -34,7 +34,7 @@ test('le build de production produit un site statique, sans les brouillons', { t
   await assert.rejects(access(join(r.out, 'patterns', 'observer', 'index.html')));
 });
 
-test('le build produit le whitepaper PDF et le propose au téléchargement', { timeout: 120_000 }, async () => {
+test('le build produit le whitepaper PDF et le propose au téléchargement', { timeout: 120_000 }, async (t) => {
   const r = await buildWith(async () => {});
   assert.equal(r.code, 0, r.output);
   const pdf = await readFile(join(r.out, 'gang-of-coda-whitepaper-design-patterns.pdf'));
@@ -43,7 +43,10 @@ test('le build produit le whitepaper PDF et le propose au téléchargement', { t
   assert.match(raw, /\/Outlines/, 'signets du PDF');
   assert.match(raw, /\/Dest/, 'liens internes du PDF');
   const home = await readFile(join(r.out, 'index.html'), 'utf8');
-  assert.match(home, /href="\/gang-of-coda-whitepaper-design-patterns\.pdf" type="application\/pdf" download>[^<]*<span class="nowrap">\(PDF, \d+ Ko\)/);
+  const button = home.match(/<a class="button button--lime"[^>]*>.*?<\/a>/s)?.[0];
+  assert.ok(button, 'bouton de téléchargement du whitepaper');
+  // Le poids du PDF varie d'un build à l'autre : on le neutralise pour un snapshot stable.
+  t.assert.snapshot(button.replace(/\(PDF, [^)]+\)/, '(PDF, <poids>)'));
 });
 
 test('un YAML invalide fait échouer le build (code ≠ 0) en citant fichier et ligne', { timeout: 120_000 }, async () => {
