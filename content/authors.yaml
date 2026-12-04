@@ -65,3 +65,12 @@
   name: Rémy Martinot
   track: Bachelor Développeur Fullstack
   promo: "2028"
+
+- id: clemence-dasse
+  name: Clémence Dassé
+  track: Bachelor Concepteur Développeur d'Applications
+  promo: "2028"
+  photo: clemence-dasse.jpg
+  links:
+    - { label: GitHub, url: "https://github.com/CDasse" }
+    - { label: Linkedin, url: "https://www.linkedin.com/in/cl%C3%A9mence-dass%C3%A9-47a85a38b/" }
