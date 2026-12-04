@@ -50,11 +50,11 @@ export function createStaticServer(root: string, basePath: string, extra?: Handl
       const body = await readFile(target);
       res.writeHead(200, { 'content-type': TYPES[extname(target)] ?? 'application/octet-stream', 'cache-control': 'no-cache' }).end(body);
     } catch {
-      try {
-        res.writeHead(404, { 'content-type': TYPES['.html']! }).end(await readFile(join(root, '404.html')));
-      } catch {
-        res.writeHead(404).end('404');
-      }
+      // Lire 404.html avant d'écrire les en-têtes : pendant un build, dist/ peut être vide un instant.
+      const page = await readFile(join(root, '404.html')).catch(() => undefined);
+      if (res.headersSent) return;
+      if (page) res.writeHead(404, { 'content-type': TYPES['.html']! }).end(page);
+      else res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('404');
     }
   });
 }
