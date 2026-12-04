@@ -60,3 +60,8 @@
   promo: "2028"
   links:
     - { label: GitHub, url: "https://github.com/Jean-Nicolas21" }
+
+- id: remy-martinot
+  name: Rémy Martinot
+  track: Bachelor Développeur Fullstack
+  promo: "2028"
