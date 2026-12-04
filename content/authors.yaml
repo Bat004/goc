@@ -1,41 +1,16 @@
 # Référentiel des auteur·rices (GOC-27). Le champ `authors` d'une fiche ne peut citer que ces id.
-# ⚠ Les personnes ci-dessous sont des EXEMPLES FICTIFS à remplacer par la vraie promo.
 #
 #   id      : identifiant en minuscules et tirets, utilisé dans les fiches
 #   name    : prénom et nom affichés
 #   track   : parcours
 #   promo   : année de promotion
-#   photo   : (facultatif) fichier dans content/authors/photos/ ; image par défaut sinon
+#   photo   : (facultatif) fichier dans content/authors/photos/ (600 px de large suffisent) ; image par défaut sinon
 #   links   : (facultatif) liste de { label, url }
-
-- id: camille-exemple
-  name: Camille Exemple
-  track: Bachelor Développeur Fullstack
-  promo: "2028"
-  photo: camille-exemple.jpg
-  links:
-    - { label: GitHub, url: "https://github.com/" }
-
-- id: sam-modele
-  name: Sam Modèle
-  track: Bachelor Développeur Fullstack
-  promo: "2028"
-
-- id: alex-gabarit
-  name: Alex Gabarit
-  track: Bachelor Développeur Fullstack
-  promo: "2028"
-
-- id: dominique-brouillon
-  name: Dominique Brouillon
-  track: Bachelor Concepteur Développeur d'Applications
-  promo: "2028"
 
 - id: lord-darill
   name: AD. Darill
   track: Bachelor Concepteur Développeur d'Applications
   promo: "2028"
-  photo: camille-exemple.jpg
   links:
     - { label: GitHub, url: "https://github.com/Lord-Einstein/" }
 
@@ -50,7 +25,7 @@
   name: Luisa Couette
   track: Bachelor Développeur Fullstack
   promo: "2028"
-  photo: luisa-hub12.png
+  photo: luisa-hub12.jpg
   links:
     - { label: GitHub, url: "https://github.com/Luisa-hub12" }
 
