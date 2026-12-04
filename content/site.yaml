@@ -26,9 +26,9 @@ featured:
     Un objet publie ses changements, d'autres s'y abonnent sans que l'émetteur ne les connaisse.
     C'est le cœur des événements du DOM, des stores front et des messages entre services.
 
-mentors:
-  - name: "[Prénom Nom]"
-    role: "[Rôle, ex. Responsable pédagogique, Coda Dijon]"
+# Bloc « mentors » de la page Auteurs (masqué si la liste est vide), ex. :
+#   - { name: Prénom Nom, role: "Responsable pédagogique, Coda Dijon" }
+mentors: []
 
 # Badge EcoIndex du pied de page.
 #   url   : facultatif. Par défaut, le badge mène à la dernière mesure ecoindex.fr de l'`url` du site (plus haut).
