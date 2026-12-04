@@ -31,6 +31,8 @@ test('le build de production produit un site statique, sans les brouillons', { t
   const r = await buildWith(async () => {});
   assert.equal(r.code, 0, r.output);
   await access(join(r.out, 'patterns', 'strategy', 'index.html'));
+  const fiche = await readFile(join(r.out, 'patterns', 'strategy', 'index.html'), 'utf8');
+  assert.match(fiche, /<script type="module" src="\/assets\/code-tools\.[0-9a-f]+\.js"><\/script>/, 'outils Copier / Plein écran chargés sur les fiches');
   await assert.rejects(access(join(r.out, 'patterns', 'observer', 'index.html')));
 });
 

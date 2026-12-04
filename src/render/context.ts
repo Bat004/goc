@@ -6,7 +6,7 @@ import type { ResponsiveImage } from '../images.ts';
 export interface Assets {
   css: string;
   fonts: string[];
-  scripts: Record<'code-tabs' | 'family-filter' | 'search', string>;
+  scripts: Record<'code-tabs' | 'code-tools' | 'family-filter' | 'search', string>;
 }
 
 /** Tout ce dont un gabarit a besoin, calculé une fois par build. */

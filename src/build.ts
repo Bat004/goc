@@ -76,7 +76,7 @@ async function buildAssets(config: BuildConfig, diagramCss: Iterable<string>): P
   const tsc = join(config.rootDir, 'node_modules/.bin/tsc');
   await run(tsc, ['-p', join(config.rootDir, 'tsconfig.client.json')], { cwd: config.rootDir });
   const compiled = join(config.cacheDir, 'client');
-  const script = async (name: 'code-tabs' | 'family-filter' | 'search') =>
+  const script = async (name: keyof Assets['scripts']) =>
     writeAsset(config.outDir, name, 'js', minifyJs(await readFile(join(compiled, `${name}.js`), 'utf8')));
 
   return {
@@ -84,6 +84,7 @@ async function buildAssets(config: BuildConfig, diagramCss: Iterable<string>): P
     fonts: ['fonts/space-grotesk-latin.woff2', 'fonts/dm-sans-latin.woff2'],
     scripts: {
       'code-tabs': await script('code-tabs'),
+      'code-tools': await script('code-tools'),
       'family-filter': await script('family-filter'),
       search: await script('search'),
     },

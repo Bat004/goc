@@ -116,6 +116,6 @@ export function renderPattern(ctx: RenderContext, p: Pattern, body: RenderedMark
     main,
     footer,
     banner,
-    scripts: body.usesCodeTabs ? [ctx.assets.scripts['code-tabs']] : [],
+    scripts: [ctx.assets.scripts['code-tools'], ...(body.usesCodeTabs ? [ctx.assets.scripts['code-tabs']] : [])],
   });
 }

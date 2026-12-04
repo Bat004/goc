@@ -11,7 +11,7 @@ function ctx(site: Partial<SiteConfig> = {}): RenderContext {
     catalogue: {} as RenderContext['catalogue'],
     basePath: '/',
     mode: 'production',
-    assets: { css: 'assets/site.css', fonts: [], scripts: { 'code-tabs': '', 'family-filter': '', search: '' } },
+    assets: { css: 'assets/site.css', fonts: [], scripts: { 'code-tabs': '', 'code-tools': '', 'family-filter': '', search: '' } },
     photos: new Map(),
     url: (p = '') => `/${p}`,
     patternHref: () => undefined,
