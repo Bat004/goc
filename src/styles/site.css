@@ -452,7 +452,13 @@ a.path__link:hover { text-decoration: underline; }
   border-radius: 999px; text-decoration: none; font-size: .75rem; font-weight: 500;
 }
 .badge__symbol { display: inline-flex; align-items: center; height: 26px; padding: 0 8px; border-radius: 999px; font-family: var(--font-display); font-weight: 700; }
-.author__links a { font-size: .875rem; }
+.social {
+  display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px;
+  border: 1px solid var(--line-2); border-radius: 50%; background: var(--white); color: var(--ink); text-decoration: none;
+  transition: background-color .15s, color .15s, border-color .15s;
+}
+.social:hover, .social:focus-visible { background: var(--ink); border-color: var(--ink); color: var(--lime); }
+
 .cta {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem; margin-top: 1.5rem;
   padding: 2rem; border-radius: var(--radius); background: var(--ink); color: var(--white);
@@ -483,7 +489,7 @@ a.path__link:hover { text-decoration: underline; }
   a.tile:hover, .element:hover { transform: none; }
 }
 @media (forced-colors: active) {
-  .tile, .element, .filter[aria-pressed="true"], .code-tabs__tab[aria-selected="true"], .figure-tools__button, .figure-tools__button::after { border: 2px solid CanvasText; }
+  .tile, .element, .filter[aria-pressed="true"], .code-tabs__tab[aria-selected="true"], .figure-tools__button, .figure-tools__button::after, .social { border: 2px solid CanvasText; }
   .highlight { outline: 1px solid CanvasText; }
 }
 @media (max-width: 760px) {
