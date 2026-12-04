@@ -21,6 +21,14 @@
   links:
     - { label: GitHub, url: "https://github.com/tlombardot" }
 
+- id: joshua-rouget
+  name: Joshua Rouget
+  track: Bachelor Informatique Fullstack dev
+  promo: "2028"
+  photo: joshua-rouget.jpg
+  links:
+    - { label: Linkedin, url: "https://www.linkedin.com/in/joshua-rouget-164893258/" }
+
 - id: luisa-hub12
   name: Luisa Couette
   track: Bachelor Informatique Fullstack dev
