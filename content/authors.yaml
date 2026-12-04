@@ -38,3 +38,10 @@
   photo: camille-exemple.jpg
   links:
     - { label: GitHub, url: "https://github.com/Lord-Einstein/" }
+
+- id: thomas-lombardot
+  name: Thomas Lombardot
+  track: Bachelor Développeur Fullstack
+  promo: "2028"
+  links:
+    - { label: GitHub, url: "https://github.com/tlombardot" }
