@@ -43,6 +43,8 @@ export interface MarkdownOptions {
   highlighter: CodeHighlighter;
   mermaid: DiagramRenderer;
   resolveLink: (target: string) => LinkResolution | undefined;
+  /** Préfixe les chemins absolus du site (`/images/x.webp`) avec le chemin de base (ex. `/goc/` sur GitHub Pages). */
+  url?: (path: string) => string;
 }
 
 /** Encadrés disponibles via `:::nom` (GOC-12). */
@@ -99,6 +101,17 @@ function remarkEscapeHtml() {
       }
       (node as unknown as Text).type = 'text';
       return undefined;
+    });
+  };
+}
+
+/** Images et liens Markdown en chemin absolu (`/dossier/image.webp`) : préfixés par le chemin de base du site. */
+function remarkBaseUrls(options: MarkdownOptions) {
+  return (tree: MdRoot) => {
+    if (!options.url) return;
+    visit(tree, ['image', 'link', 'definition'], (node) => {
+      const n = node as { url: string };
+      if (n.url.startsWith('/') && !n.url.startsWith('//')) n.url = options.url!(n.url);
     });
   };
 }
@@ -370,6 +383,7 @@ export function createMarkdownRenderer(options: MarkdownOptions) {
     .use(remarkDirective)
     .use(remarkEscapeHtml)
     .use(remarkCallouts)
+    .use(remarkBaseUrls, options)
     .use(remarkWikiLinks, options)
     .use(remarkCodeBlocks, options)
     .use(remarkRehype)

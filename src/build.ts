@@ -135,6 +135,7 @@ export async function build(config: BuildConfig, services?: BuildServices): Prom
     const markdown = createMarkdownRenderer({
       highlighter: own.highlighter,
       mermaid: own.mermaid,
+      url,
       resolveLink: (target) => {
         const p = catalogue.findByName(target);
         if (!p) return undefined;

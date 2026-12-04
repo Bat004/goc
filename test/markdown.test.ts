@@ -166,3 +166,11 @@ test('tokenClasses : un style de token du thème devient des classes, un style i
   assert.deepEqual(tokenClasses('color:#B7AFCB;font-style:italic'), ['tc', 'ti']);
   assert.equal(tokenClasses('color:#123456'), undefined);
 });
+
+test('images et liens en chemin absolu reçoivent le chemin de base du site', async () => {
+  const renderer = createMarkdownRenderer({ highlighter, mermaid: fakeMermaid, resolveLink: () => undefined, url: (p) => `/goc${p}` });
+  const { html } = await renderer.render('![Alt](/images/a.webp) [lien](/patterns/strategy/) [ext](https://a.b) [rel](img.png) [proto](//cdn.x/y)', { file: 'x.md', firstLine: 1 }, new Diagnostics());
+  assert.ok(html.includes('src="/goc/images/a.webp"'), html);
+  assert.ok(html.includes('href="/goc/patterns/strategy/"'), html);
+  assert.ok(html.includes('href="https://a.b"') && html.includes('href="img.png"') && html.includes('href="//cdn.x/y"'), html);
+});
