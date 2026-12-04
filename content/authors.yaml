@@ -9,21 +9,21 @@
 
 - id: lord-darill
   name: AD. Darill
-  track: Bachelor Concepteur Développeur d'Applications
+  track: Bachelor Informatique Fullstack dev
   promo: "2028"
   links:
     - { label: GitHub, url: "https://github.com/Lord-Einstein/" }
 
 - id: thomas-lombardot
   name: Thomas Lombardot
-  track: Bachelor Développeur Fullstack
+  track: Bachelor Informatique Fullstack dev
   promo: "2028"
   links:
     - { label: GitHub, url: "https://github.com/tlombardot" }
 
 - id: luisa-hub12
   name: Luisa Couette
-  track: Bachelor Développeur Fullstack
+  track: Bachelor Informatique Fullstack dev
   promo: "2028"
   photo: luisa-hub12.jpg
   links:
@@ -31,19 +31,19 @@
 
 - id: jean-nicolas-arriero
   name: Jean-Nicolas ARRIERO
-  track: Bachelor Concepteur Développeur d'Applications
+  track: Bachelor Informatique Fullstack dev
   promo: "2028"
   links:
     - { label: GitHub, url: "https://github.com/Jean-Nicolas21" }
 
 - id: remy-martinot
   name: Rémy Martinot
-  track: Bachelor Développeur Fullstack
+  track: Bachelor Informatique Fullstack dev
   promo: "2028"
 
 - id: clemence-dasse
   name: Clémence Dassé
-  track: Bachelor Concepteur Développeur d'Applications
+  track: Bachelor Informatique Fullstack dev
   promo: "2028"
   photo: clemence-dasse.jpg
   links:
@@ -52,7 +52,7 @@
 
 - id: adam-valsan
   name: Adam Valsan
-  track: Bachelor Développeur Fullstack
+  track: Bachelor Informatique Fullstack dev
   promo: "2028"
   photo: adam-valsan.png
   links:
