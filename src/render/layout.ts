@@ -65,7 +65,7 @@ function socialMeta(ctx: RenderContext, page: PageOptions, fullTitle: string): S
 export function whitePaperLink(ctx: RenderContext, className?: string, label = 'Whitepaper'): SafeHtml | string {
   const wp = ctx.whitePaper;
   if (!wp) return '';
-  return html`<a${attr('class', className)} href="${ctx.url(wp.path)}" type="application/pdf" download>${label} <span class="nowrap">(PDF, ${wp.size})</span></a>${className ? '' : ' · '}`;
+  return html`<a${attr('class', className)} href="${ctx.url(wp.path)}" type="application/pdf" download>${label} <span class="nowrap">(PDF, ${wp.size})</span></a>`;
 }
 
 const searchIcon = html`<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`;
@@ -115,9 +115,9 @@ ${page.main}
 </main>
 <footer class="site-footer">
   <div class="container site-footer__inner">
-    ${page.footer ?? html`<p>Fiches écrites par la promo ${site.promo} · ${schoolName(ctx)}</p>`}
+    ${page.footer ?? html`<p>${schoolName(ctx)} - ${String(new Date().getFullYear())}</p>`}
     ${ecoindexBadge(ctx)}
-    <p>${whitePaperLink(ctx)}<a href="${ctx.url('auteurs/')}">À propos</a> · Contenu sous licence <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a></p>
+    <p>Licence <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a></p>
   </div>
 </footer>
 ${ctx.mode === 'development' ? html`<script type="module" src="/__goc/live-reload.js"></script>` : ''}
