@@ -74,3 +74,11 @@
   links:
     - { label: GitHub, url: "https://github.com/CDasse" }
     - { label: Linkedin, url: "https://www.linkedin.com/in/cl%C3%A9mence-dass%C3%A9-47a85a38b/" }
+
+- id: adam-valsan
+  name: Adam Valsan
+  track: Bachelor Développeur Fullstack
+  promo: "2028"
+  photo: adam-valsan.png
+  links:
+    - { label: GitHub, url: "https://github.com/Myro-Off" }
