@@ -30,3 +30,11 @@
   name: Dominique Brouillon
   track: Bachelor Concepteur Développeur d'Applications
   promo: "2028"
+
+- id: lord-darill
+  name: AD. Darill
+  track: Bachelor Concepteur Développeur d'Applications
+  promo: "2028"
+  photo: camille-exemple.jpg
+  links:
+    - { label: GitHub, url: "https://github.com/Lord-Einstein/" }
