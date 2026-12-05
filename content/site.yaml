@@ -4,7 +4,7 @@ school: Coda Dijon
 school_url: "https://www.coda.school/"
 promo: "2028"
 description: >-
-  Les 22 design patterns du Gang of Four expliqués par les étudiantes et étudiants de Coda Dijon :
+  Les 23 design patterns du Gang of Four expliqués par les étudiantes et étudiants de Coda Dijon :
   problème, solution, diagramme UML et code en TypeScript, Java, C# et Python.
 
 # Adresse publique du site, avec le / final (balises Open Graph, lien canonique).

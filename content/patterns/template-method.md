@@ -1,6 +1,6 @@
 ---
 id: template-method
-number: 21
+number: 22
 symbol: Tm
 name: Template Method
 name_fr: Patron de méthode

@@ -34,7 +34,6 @@ const PAIRS: [string, string, string][] = [
   ['white', 'ink', 'tuiles Comportement'],
   ['on-dark-muted', 'ink', 'sous-titres sur fond sombre'],
   ['lime', 'ink', 'numéros des tuiles Comportement'],
-  ['ghost', 'white', 'élément hors catalogue'],
 ];
 
 for (const [fg, bg, usage] of PAIRS) {

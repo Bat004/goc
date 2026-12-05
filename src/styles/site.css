@@ -29,7 +29,6 @@
   --white: #FFFFFF;
   --accent: #4B00EB;
   --lime: #DDF849;
-  --ghost: #6E6780;
   --font-body: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'Space Grotesk', 'DM Sans', system-ui, sans-serif;
   --radius: 16px;
@@ -191,7 +190,6 @@ a.tile:hover { color: var(--fg); transform: translateY(-3px); }
 .legend li { display: inline-flex; align-items: center; gap: 8px; }
 .legend__swatch { display: inline-block; flex: none; width: 16px; height: 16px; border-radius: 4px; }
 .legend__swatch.fam-structural { border-color: var(--ink); }
-.legend__swatch--ghost { border: 1.5px dashed #8A8398; }
 .legend--small { font-size: .8125rem; margin-top: 1rem; }
 
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 1.5rem; margin-top: 4.5rem; }
@@ -247,7 +245,6 @@ a.path__link:hover { text-decoration: underline; }
 .element__num { font-family: var(--font-display); font-size: .6875rem; font-weight: 500; color: var(--num); }
 .element__symbol { font-family: var(--font-display); font-size: 1.875rem; line-height: 1; font-weight: 700; letter-spacing: -.03em; }
 .element__name { font-size: .6875rem; font-weight: 500; line-height: 1.15; color: var(--sub); }
-.element--ghost { --fg: var(--ghost); --sub: var(--ghost); --num: var(--ghost); background: var(--white); color: var(--ghost); border: 1.5px dashed #8A8398; }
 .gof__details { flex: 1 1 320px; max-width: 400px; position: sticky; top: 1rem; }
 .detail { display: none; flex-direction: column; gap: 18px; padding: 28px; border-radius: 20px; background: var(--soft); }
 .detail:target, .detail--default { display: flex; }

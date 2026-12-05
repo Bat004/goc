@@ -4,9 +4,9 @@
 [![Déploiement](https://github.com/Coda-Dijon/goc/actions/workflows/deploy.yml/badge.svg)](https://github.com/Coda-Dijon/goc/actions/workflows/deploy.yml)
 [![Made with Claude](https://img.shields.io/badge/Made%20with-Claude-D97757?logo=claude&logoColor=white)](https://claude.com/claude-code)
 
-![Gang of Coda : les 22 design patterns du Gang of Four expliqués par les étudiant·es de Coda Dijon, avec un aperçu de la fiche Strategy sur mobile](public/social-preview.png)
+![Gang of Coda : les 23 design patterns du Gang of Four expliqués par les étudiant·es de Coda Dijon, avec un aperçu de la fiche Strategy sur mobile](public/social-preview.png)
 
-Base de connaissances sur les 22 design patterns du Gang of Four, écrite en Markdown par les étudiant·es de Coda Dijon, et générée en **site 100 % statique** par un générateur maison en **TypeScript 7**.
+Base de connaissances sur les 23 design patterns du Gang of Four, écrite en Markdown par les étudiant·es de Coda Dijon, et générée en **site 100 % statique** par un générateur maison en **TypeScript 7**.
 
 ```bash
 nvm use                      # Node 24 (exécute le TypeScript nativement)

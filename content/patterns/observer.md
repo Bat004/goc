@@ -1,6 +1,6 @@
 ---
 id: observer
-number: 18
+number: 19
 symbol: Ob
 name: Observer
 name_fr: Observateur

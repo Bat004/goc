@@ -1,6 +1,6 @@
 ---
 id: strategy
-number: 20
+number: 21
 symbol: Sg
 name: Strategy
 name_fr: Stratégie
