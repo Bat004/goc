@@ -33,3 +33,11 @@ test('extractSvgStyle sort la feuille de Mermaid du SVG, la rend commune et ne g
   assert.ok(rules.slice(3).every((r) => /^\.diagram svg \.ms-[0-9a-f]{6}\{[^}]*!important\}$/.test(r)), rules.join('\n'));
   assert.ok(rules.some((r) => r.includes('stroke:none!important')));
 });
+
+test('extractSvgStyle limite les règles au type de diagramme : un flowchart ne déteint pas sur un diagramme de classes', () => {
+  const { rules } = extractSvgStyle(
+    '<svg id="f-1" class="flowchart"><style>#f-1 .node .label text{text-anchor:middle}#f-1 .node rect{stroke:url(#f-1-gradient)}</style>'
+      + '<g class="node"><g class="label"><text>T</text></g><rect/></g></svg>',
+  );
+  assert.deepEqual(rules, ['.diagram svg.flowchart .node .label text{text-anchor:middle}', '.diagram svg.flowchart .node rect{stroke:url(#f-1-gradient)}']);
+});

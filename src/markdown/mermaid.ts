@@ -65,16 +65,21 @@ function topLevelBlocks(css: string): string[] {
 }
 
 const DIAGRAM_SCOPE = '.diagram svg';
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * Externalise la feuille de styles que Mermaid embarque dans chaque SVG (~7 Ko, surtout des règles
- * pour d'autres types de diagrammes) : le sélecteur `#id-du-svg` devient `.diagram svg`, commun à tous
- * les diagrammes, et seules les règles dont les classes existent dans le SVG sont gardées. Les règles
+ * pour d'autres types de diagrammes) : le sélecteur `#id-du-svg` devient `.diagram svg.<type>` (classDiagram,
+ * flowchart…), commun à tous les diagrammes du même type, et seules les règles dont les classes existent dans
+ * le SVG sont gardées. Le type est indispensable : les règles d'un flowchart (ex. `.node .label text` centré)
+ * décaleraient sinon les textes des diagrammes de classes. Les règles
  * sont ajoutées à site.css au build (une fois en cache pour tout le site). Les attributs style vides sont retirés.
  */
 export function extractSvgStyle(svg: string): { svg: string; rules: string[] } {
   const id = /^<svg\b[^>]*\sid="([^"]+)"/.exec(svg)?.[1];
   if (!id) return { svg, rules: [] };
+  const type = /^<svg\b[^>]*\sclass="([\w-]+)/.exec(svg)?.[1];
+  const scope = type ? `${DIAGRAM_SCOPE}.${type}` : DIAGRAM_SCOPE;
   let css = '';
   const out = svg
     .replace(/<style>([\s\S]*?)<\/style>/g, (_, rules: string) => {
@@ -95,10 +100,10 @@ export function extractSvgStyle(svg: string): { svg: string; rules: string[] } {
   });
   const used = new Set([...out2.matchAll(/\sclass="([^"]+)"/g)].flatMap((m) => m[1]!.split(/\s+/)));
   const isUsed = (selector: string) => {
-    const own = selector.trim().replace(DIAGRAM_SCOPE, '');
+    const own = selector.trim().replace(scope, '');
     return [...own.matchAll(/\.([\w-]+)/g)].every((m) => used.has(m[1]!));
   };
-  const rules = topLevelBlocks(css.replaceAll(`#${id}`, DIAGRAM_SCOPE)).flatMap((block) => {
+  const rules = topLevelBlocks(css.replace(new RegExp(`#${escapeRegExp(id)}(?![\\w-])`, 'g'), scope)).flatMap((block) => {
     if (block.startsWith('@')) return []; // @keyframes des arêtes animées : jamais utilisées ici
     const brace = block.indexOf('{');
     const selectors = block.slice(0, brace).split(',').filter(isUsed);
