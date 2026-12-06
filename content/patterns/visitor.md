@@ -9,15 +9,12 @@ family: behavioral
 scope: [object]
 intent: "Ajouter des opérations à une structure d'objets sans modifier leurs classes."
 authors: [charlie-roussey]
-updated: 2026-11-30
+updated: 2026-12-06
 status: published
 related:
   - { id: composite }
 source: https://refactoring.guru/fr/design-patterns/visitor
 ---
-
-<!-- Squelette à compléter : suivez content/patterns/_template.md, ajoutez-vous dans authors,
-     puis passez status à published. Cette fiche n'apparaît pas dans le build de production. -->
 
 ## Problème
 
@@ -96,7 +93,7 @@ classDiagram
 
 ## Code
 
-```java group="exemple"
+```java group="exemple" title="Main.java"
 import java.util.List;
 
 interface ZooVisitor {
@@ -194,11 +191,12 @@ public class Main {
 - Vous avez un ensemble d'objets assez fixe (`Lion`, `Éléphant`, `Singe`) et vous ajoutez souvent de nouvelles actions (`Nutritionniste`, `Vétérinaire`, `Photographe`).
 - Vous voulez garder les classes d'objets légères et isoler chaque action dans son propre visiteur.
 
-## Avantages
+## Avantages et limites
 
+:::avantages
 - Les animaux ne changent pas quand on ajoute un nouveau visiteur.
 - Chaque visiteur a un rôle clair et séparé.
+:::
 
-## Limites
-
-- Ajouter un nouvel animal oblige à mettre à jour tous les visiteurs existants.
+:::limites
+- Ajouter un nouvel animal oblige à mettre à jour tous les visiteurs existants.:::
