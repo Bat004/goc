@@ -16,17 +16,9 @@
   links:
     - { label: GitHub, url: "https://github.com/" }
 
-- id: sam-modele
-  name: Sam Modèle
+- id: baptiste-billard
+  name: Baptiste Billard
   track: Bachelor Développeur Fullstack
   promo: "2028"
-
-- id: alex-gabarit
-  name: Alex Gabarit
-  track: Bachelor Développeur Fullstack
-  promo: "2028"
-
-- id: dominique-brouillon
-  name: Dominique Brouillon
-  track: Bachelor Concepteur Développeur d'Applications
-  promo: "2028"
+  links:
+    - { label: GitHub, url: "https://github.com/Bat004" }
