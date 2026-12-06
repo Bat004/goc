@@ -21,7 +21,7 @@ import { renderGof } from './render/pages/gof.ts';
 import { renderPattern } from './render/pages/pattern.ts';
 import { renderAuthors } from './render/pages/authors.ts';
 import { renderNotFound, renderSearch } from './render/pages/misc.ts';
-import { formatSize, renderWhitePaper, WHITE_PAPER } from './render/pages/white-paper.ts';
+import { footerColor, formatSize, renderWhitePaper, WHITE_PAPER } from './render/pages/white-paper.ts';
 import { createPdfRenderer, type PdfRenderer } from './pdf.ts';
 
 const run = promisify(execFile);
@@ -79,13 +79,18 @@ async function buildAssets(config: BuildConfig, diagramCss: Iterable<string>): P
   const script = async (name: keyof Assets['scripts']) =>
     writeAsset(config.outDir, name, 'js', minifyJs(await readFile(join(compiled, `${name}.js`), 'utf8')));
 
+  // Mode Gang of Coda (Konami Code) : feuille à part, téléchargée seulement à l'activation.
+  const gangCss = minifyCss(await readFile(join(config.rootDir, 'src/styles/gang.css'), 'utf8'));
+
   return {
     css: await writeAsset(config.outDir, 'site', 'css', css),
+    gangCss: await writeAsset(config.outDir, 'gang', 'css', gangCss),
     fonts: ['fonts/space-grotesk-latin.woff2', 'fonts/dm-sans-latin.woff2'],
     scripts: {
       'code-tabs': await script('code-tabs'),
       'code-tools': await script('code-tools'),
       'family-filter': await script('family-filter'),
+      konami: await script('konami'),
       search: await script('search'),
     },
   };
@@ -171,14 +176,22 @@ export async function build(config: BuildConfig, services?: BuildServices): Prom
     const base: RenderContext = { site: site.config, catalogue, basePath: config.basePath, mode: config.mode, assets, photos, url, patternHref };
 
     // 4. Whitepaper PDF : toutes les fiches du build, avec sommaire et liens internes.
-    const pdf = await own.pdf.render({
-      root: config.outDir,
-      basePath: config.basePath,
-      html: renderWhitePaper(base, bodies, { date: new Date().toISOString().slice(0, 10) }),
-      footer: `${site.config.title} · ${WHITE_PAPER.title}`,
-    });
-    await writeFile(join(config.outDir, WHITE_PAPER.path), pdf);
-    const ctx: RenderContext = { ...base, whitePaper: { path: WHITE_PAPER.path, size: formatSize(pdf.length) } };
+    //    Deux éditions : la standard, et la collector aux couleurs du mode Gang of Coda (Konami Code).
+    const date = new Date().toISOString().slice(0, 10);
+    const printWhitePaper = async (collector: boolean, path: string) => {
+      const pdf = await own.pdf.render({
+        root: config.outDir,
+        basePath: config.basePath,
+        html: renderWhitePaper(base, bodies, { date, collector }),
+        footer: `${site.config.title} · ${WHITE_PAPER.title}${collector ? ' · édition collector' : ''}`,
+        footerColor: footerColor(collector),
+      });
+      await writeFile(join(config.outDir, path), pdf);
+      return { path, size: formatSize(pdf.length) };
+    };
+    const standard = await printWhitePaper(false, WHITE_PAPER.path);
+    const collector = await printWhitePaper(true, WHITE_PAPER.collectorPath);
+    const ctx: RenderContext = { ...base, whitePaper: { ...standard, collector } };
 
     const pages: [string, string][] = [
       ['', renderHome(ctx)],

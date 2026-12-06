@@ -1,0 +1,120 @@
+/* Mode « Gang of Coda » (easter egg du Konami Code, src/client/konami.ts).
+   Téléchargée seulement quand le mode est activé. Reprend les couleurs de l'affiche gang-of-coda.png :
+   nuit violette, coucher de soleil rose et orangé, lime. Les tokens sont redéfinis pour un fond sombre ;
+   chaque couple texte/fond est vérifié AA (test/contrast.test.ts). */
+
+html.gang {
+  /* Textes clairs sur la nuit violette */
+  --ink: #FFFFFF;
+  --ink-2: #EEE6FB;
+  --muted: #CDBFE6;
+  /* Surfaces (cartes, panneaux) : violet un ton au-dessus du fond */
+  --white: #2B1252;
+  --soft: #36175F;
+  --line: #4E2C7A;
+  --line-2: #64408F;
+  --accent: #FF6BB5;
+  --gang-night: #1A0B33;
+  --gang-dusk: #3F1062;
+  --gang-pink: #FF6BB5;
+  --gang-orange: #FF9A4D;
+  --gang-dark-text: #1E0D39;
+  color-scheme: dark;
+}
+
+html.gang body {
+  background: linear-gradient(180deg, var(--gang-night) 0, #2A0E52 45vh, var(--gang-dusk) 100%) fixed var(--gang-night);
+}
+html.gang ::selection { background: var(--lime); color: var(--gang-dark-text); }
+
+/* Header et footer : nuit, soulignés par l'horizon du coucher de soleil */
+html.gang .site-header,
+html.gang .site-footer { background: var(--gang-night); border-width: 0; border-style: solid; }
+html.gang .site-header { border-bottom-width: 4px; border-image: linear-gradient(90deg, var(--gang-pink), var(--gang-orange), var(--lime)) 1; }
+html.gang .site-footer { border-top-width: 4px; border-image: linear-gradient(90deg, var(--lime), var(--gang-orange), var(--gang-pink)) 1; }
+html.gang .logo__accent { color: var(--lime); }
+html.gang .views ul { background: var(--soft); }
+html.gang .views a[aria-current="page"] { background: var(--lime); color: var(--gang-dark-text); box-shadow: none; }
+
+/* Titres façon jaquette : gras en italique, ombre portée rose */
+html.gang .display,
+html.gang .pattern-title { font-style: italic; text-shadow: 4px 4px 0 var(--gang-pink); }
+html.gang .display { transform: rotate(-2deg); transform-origin: left center; }
+html.gang .text-accent { color: var(--lime); }
+html.gang .display .text-accent { text-shadow: 4px 4px 0 var(--gang-dark-text); }
+html.gang .display .highlight { text-shadow: none; }
+html.gang .h2, html.gang .card__title, html.gang .prose h2, html.gang .detail__title, html.gang .neighbours__name { font-style: italic; }
+html.gang .eyebrow, html.gang .toc__title, html.gang .detail__label, html.gang .gof-row__kicker {
+  text-transform: uppercase; letter-spacing: .12em; font-weight: 700; color: var(--lime);
+}
+html.gang .section__number, html.gang .path__num, html.gang .toc__num { color: var(--lime); }
+
+/* Tout ce qui est posé sur du lime ou du rose garde un texte foncé */
+html.gang .highlight { color: var(--gang-dark-text); box-shadow: 4px 4px 0 var(--gang-pink); }
+html.gang .callout__label,
+html.gang .draft-banner,
+html.gang .search-result__excerpt mark,
+html.gang .ecoindex__grade { color: var(--gang-dark-text); }
+html.gang .callout--avantages .callout__label,
+html.gang .callout--limites .callout__label { color: var(--lime); }
+html.gang .callout--attention .callout__label { background: var(--gang-pink); color: var(--gang-dark-text); }
+html.gang .callout--a-retenir { border-color: var(--lime); }
+
+/* Boutons et commandes : lime, texte foncé, ombre rose */
+html.gang .button,
+html.gang .button--lime { background: var(--lime); color: var(--gang-dark-text); font-weight: 700; box-shadow: 4px 4px 0 var(--gang-pink); }
+html.gang .button:hover,
+html.gang .button--lime:hover { background: #FFFFFF; color: var(--gang-dark-text); }
+html.gang .filter[aria-pressed="true"],
+html.gang .code-tabs__tab[aria-selected="true"] { background: var(--lime); border-color: var(--lime); color: var(--gang-dark-text); }
+html.gang .avatar { background: var(--gang-pink); color: var(--gang-dark-text); }
+html.gang .social:hover,
+html.gang .social:focus-visible { background: var(--lime); border-color: var(--lime); color: var(--gang-dark-text); }
+html.gang .skip-links a { background: var(--lime); color: var(--gang-dark-text); }
+html.gang .site-footer .ecoindex { border-color: var(--lime); }
+html.gang .ecoindex__label { background: var(--gang-night); color: #FFFFFF; }
+
+/* Tuiles : les trois familles de l'affiche (lime, blanc, nuit) */
+html.gang .fam-creational { --bg: var(--lime); --fg: var(--gang-dark-text); --sub: #3E3552; --num: var(--gang-dark-text); --bd: var(--lime); }
+html.gang .fam-structural { --bg: #FFFFFF; --fg: var(--gang-dark-text); --sub: #3E3552; --num: #4B00EB; --bd: #FFFFFF; }
+html.gang .fam-behavioral { --bg: var(--gang-night); --fg: #FFFFFF; --sub: #C8C2D6; --num: var(--lime); --bd: var(--gang-pink); }
+html.gang .tile__upcoming { background: var(--gang-night); color: #FFFFFF; border-color: var(--gang-night); }
+html.gang .gof-table tbody tr { border-color: var(--line-2); }
+html.gang a.tile:hover,
+html.gang .element:hover { box-shadow: 0 0 0 3px var(--gang-pink), 0 10px 30px rgba(255, 107, 181, .45); }
+html.gang .stat--dark { background: var(--gang-night); }
+html.gang .cta { background: var(--gang-night); color: #FFFFFF; box-shadow: 0 0 0 2px var(--lime); }
+
+/* Code et diagrammes : le code est déjà sombre ; les diagrammes restent sur fond blanc */
+html.gang .code__title { background: var(--gang-night); color: #C8C2D6; }
+html.gang .code pre { box-shadow: 0 0 0 1px var(--line-2); }
+html.gang .figure-tools__button { background: var(--gang-night); color: #FFFFFF; }
+html.gang .diagram,
+html.gang .diagram-dialog { background: #FFFFFF; color: var(--gang-dark-text); }
+
+/* Whitepaper : l'édition collector remplace l'édition standard */
+html.gang .whitepaper-link--standard { display: none; }
+html.gang .whitepaper-link--collector { display: inline-flex; }
+
+/* Barre du mode : musique et sortie (créée par le script) */
+.gang-bar {
+  position: fixed; right: 1rem; bottom: 1rem; z-index: 20;
+  display: flex; flex-wrap: wrap; gap: .5rem; padding: .5rem;
+  border-radius: 999px; background: var(--gang-night); box-shadow: 0 0 0 2px var(--lime), 0 8px 30px rgba(0, 0, 0, .4);
+}
+.gang-bar__button {
+  min-height: 44px; padding: 0 1.1rem; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--lime); color: var(--gang-dark-text); font-family: var(--font-display); font-weight: 700;
+}
+.gang-bar__button:hover { background: #FFFFFF; }
+.gang-bar__button:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.gang .display { transform: none; }
+}
+@media (forced-colors: active) {
+  .gang-bar { border: 2px solid CanvasText; }
+}
+@media print {
+  .gang-bar { display: none; }
+}

@@ -44,11 +44,13 @@ test('le build produit le whitepaper PDF et le propose au téléchargement', { t
   const raw = pdf.toString('latin1');
   assert.match(raw, /\/Outlines/, 'signets du PDF');
   assert.match(raw, /\/Dest/, 'liens internes du PDF');
+  const collector = await readFile(join(r.out, 'gang-of-coda-whitepaper-design-patterns-collector.pdf'));
+  assert.equal(collector.subarray(0, 5).toString(), '%PDF-', 'édition collector (mode Gang of Coda)');
   const home = await readFile(join(r.out, 'index.html'), 'utf8');
-  const button = home.match(/<a class="button button--lime"[^>]*>.*?<\/a>/s)?.[0];
-  assert.ok(button, 'bouton de téléchargement du whitepaper');
+  const buttons = home.match(/<a class="button button--lime whitepaper-link--[^"]*"[^>]*>.*?<\/a>/gs);
+  assert.equal(buttons?.length, 2, 'boutons de téléchargement du whitepaper (standard et collector)');
   // Le poids du PDF varie d'un build à l'autre : on le neutralise pour un snapshot stable.
-  t.assert.snapshot(button.replace(/\(PDF, [^)]+\)/, '(PDF, <poids>)'));
+  t.assert.snapshot(buttons.map((b) => b.replace(/\(PDF, [^)]+\)/, '(PDF, <poids>)')));
 });
 
 test('un YAML invalide fait échouer le build (code ≠ 0) en citant fichier et ligne', { timeout: 120_000 }, async () => {

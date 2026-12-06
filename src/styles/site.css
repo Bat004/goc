@@ -462,6 +462,8 @@ a.path__link:hover { text-decoration: underline; }
 }
 .cta p { margin-top: 6px; color: var(--on-dark-muted); }
 .cta .button:focus-visible { outline-color: var(--lime); }
+/* Édition collector du whitepaper : proposée seulement en mode Gang of Coda (gang.css) */
+.whitepaper-link--collector { display: none; }
 
 /* ------------------------------------------------------------------ Recherche, 404 */
 .search-page { display: flex; flex-direction: column; gap: .5rem; margin-bottom: 1.5rem; }
@@ -480,13 +482,35 @@ a.path__link:hover { text-decoration: underline; }
 .search-result__excerpt mark { background: var(--lime); color: var(--ink); }
 .link-list { margin-top: 1.5rem; padding-left: 1.25rem; line-height: 2; }
 
+/* ------------------------------------------------------------------ Easter egg : bandeau du Konami Code (src/client/konami.ts) */
+.gang-toast {
+  position: fixed; left: 50%; top: 30%; z-index: 30; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: .5rem;
+  width: max-content; max-width: calc(100% - 2rem); padding: 1.25rem 2rem;
+  border-radius: 20px; background: rgba(30, 13, 57, .94); text-align: center; pointer-events: none;
+  animation: gang-toast 4s ease forwards;
+}
+.gang-toast__title {
+  font-family: var(--font-display); font-size: clamp(2rem, 6vw, 3.5rem); font-weight: 700; font-style: italic;
+  letter-spacing: -.02em; line-height: 1.05; color: var(--lime); text-transform: uppercase;
+  text-shadow: 3px 3px 0 #000;
+}
+.gang-toast__sub { font-size: 1.125rem; font-weight: 600; color: var(--white); }
+@keyframes gang-toast {
+  0% { opacity: 0; transform: translateX(-50%) scale(1.4); }
+  10%, 80% { opacity: 1; transform: translateX(-50%) scale(1); }
+  100% { opacity: 0; }
+}
+
+
 /* ------------------------------------------------------------------ Préférences utilisateur */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
   a.tile:hover, .element:hover { transform: none; }
+  .gang-toast { animation: none; }
 }
 @media (forced-colors: active) {
-  .tile, .element, .filter[aria-pressed="true"], .code-tabs__tab[aria-selected="true"], .figure-tools__button, .figure-tools__button::after, .social { border: 2px solid CanvasText; }
+  .tile, .element, .filter[aria-pressed="true"], .code-tabs__tab[aria-selected="true"], .figure-tools__button, .figure-tools__button::after, .social, .gang-toast { border: 2px solid CanvasText; }
   .highlight { outline: 1px solid CanvasText; }
 }
 @media (max-width: 760px) {
@@ -495,6 +519,6 @@ a.path__link:hover { text-decoration: underline; }
   .pattern-layout { gap: 2rem; }
 }
 @media print {
-  .site-header, .skip-links, .toc, .neighbours, .filters, .site-footer, .figure-tools { display: none; }
+  .site-header, .skip-links, .toc, .neighbours, .filters, .site-footer, .figure-tools, .gang-toast { display: none; }
   .code pre { white-space: pre-wrap; }
 }
