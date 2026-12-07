@@ -4,7 +4,7 @@ school: Coda Dijon
 school_url: "https://www.coda.school/"
 promo: "2028"
 description: >-
-  Les 22 design patterns du Gang of Four expliqués par les étudiantes et étudiants de Coda Dijon :
+  Les 23 design patterns du Gang of Four expliqués par les étudiantes et étudiants de Coda Dijon :
   problème, solution, diagramme UML et code en TypeScript, Java, C# et Python.
 
 # Adresse publique du site, avec le / final (balises Open Graph, lien canonique).
@@ -26,13 +26,13 @@ featured:
     Un objet publie ses changements, d'autres s'y abonnent sans que l'émetteur ne les connaisse.
     C'est le cœur des événements du DOM, des stores front et des messages entre services.
 
-mentors:
-  - name: "[Prénom Nom]"
-    role: "[Rôle, ex. Responsable pédagogique, Coda Dijon]"
+# Bloc « mentors » de la page Auteurs (masqué si la liste est vide), ex. :
+#   - { name: Prénom Nom, role: "Responsable pédagogique, Coda Dijon" }
+mentors: []
 
 # Badge EcoIndex du pied de page.
 #   url   : facultatif. Par défaut, le badge mène à la dernière mesure ecoindex.fr de l'`url` du site (plus haut).
 #   grade : note affichée, de A à G : celle d'ecoindex.fr pour l'url du site
-#           (npm run audit échoue si elle est meilleure que la mesure locale de la page d'accueil).
+#           (la CI mesure aussi l'accueil avec GreenIT-Analysis : voir le rapport greenit-report).
 ecoindex:
   grade: A

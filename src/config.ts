@@ -40,5 +40,5 @@ export const SOCIAL_IMAGE = {
   path: 'social-preview.png',
   width: 1280,
   height: 640,
-  alt: 'Gang of Coda : les 22 design patterns du Gang of Four expliqués par les étudiant·es de Coda Dijon, avec un aperçu de la fiche Strategy sur mobile.',
+  alt: 'Gang of Coda : les 23 design patterns du Gang of Four expliqués par les étudiant·es de Coda Dijon, avec un aperçu de la fiche Strategy sur mobile.',
 } as const;

@@ -7,7 +7,7 @@ export interface PdfRenderer {
    * Imprime `html` en PDF A4. Le document est servi à l'adresse du site construit dans `root`,
    * pour que la feuille de styles et les polices se chargent comme sur le site.
    */
-  render(options: { root: string; basePath: string; html: string; footer: string }): Promise<Buffer>;
+  render(options: { root: string; basePath: string; html: string; footer: string; footerColor?: string }): Promise<Buffer>;
   close(): Promise<void>;
 }
 
@@ -17,7 +17,7 @@ const escape = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};
 export function createPdfRenderer(): PdfRenderer {
   let browser: Browser | undefined;
   return {
-    async render({ root, basePath, html, footer }) {
+    async render({ root, basePath, html, footer, footerColor = '#5E5670' }) {
       if (!browser) {
         const { chromium } = await import('playwright');
         browser = await chromium.launch();
@@ -38,7 +38,7 @@ export function createPdfRenderer(): PdfRenderer {
           tagged: true,
           displayHeaderFooter: true,
           headerTemplate: '<span></span>',
-          footerTemplate: `<div style="width:100%;margin:0 15mm;display:flex;justify-content:space-between;font:8px system-ui,sans-serif;color:#5E5670"><span>${escape(footer)}</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`,
+          footerTemplate: `<div style="width:100%;margin:0 15mm;display:flex;justify-content:space-between;font:8px system-ui,sans-serif;color:${footerColor}"><span>${escape(footer)}</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`,
         });
       } finally {
         await page.close();

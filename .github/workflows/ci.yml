@@ -1,10 +1,11 @@
-# Qualité à chaque pull request (GOC-31, 32, 33) : typecheck, tests, build, liens, accessibilité et sobriété.
+# Qualité à chaque pull request (GOC-31, 32, 33) : typecheck, tests, build, liens, accessibilité et EcoIndex.
 name: CI
 
 on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -37,5 +38,16 @@ jobs:
       - name: Liens externes (signalés, non bloquant)
         run: npm run check-links -- --external
         continue-on-error: true
-      - name: Accessibilité (axe) et budget d'éco-conception
+      - name: Accessibilité (axe)
         run: npm run audit
+      # EcoIndex de la page d’accueil (.github/greenit-urls.yaml), mesuré par GreenIT-Analysis
+      # dans Docker sur le site construit, servi localement. Rapport HTML en artefact « greenit-report ».
+      - name: Servir le site construit
+        run: |
+          npm run serve > /tmp/serve.log 2>&1 &
+          curl --silent --fail --retry 20 --retry-connrefused --retry-delay 1 http://localhost:4322/ > /dev/null
+      - name: EcoIndex (GreenIT-Analysis)
+        uses: ythirion/greenit-analysis-action@v0.1.2
+        with:
+          url-file: .github/greenit-urls.yaml
+          min-ecoindex: '70'

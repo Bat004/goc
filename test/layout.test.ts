@@ -11,7 +11,7 @@ function ctx(site: Partial<SiteConfig> = {}): RenderContext {
     catalogue: {} as RenderContext['catalogue'],
     basePath: '/',
     mode: 'production',
-    assets: { css: 'assets/site.css', fonts: [], scripts: { 'code-tabs': '', 'family-filter': '', search: '' } },
+    assets: { css: 'assets/site.css', fonts: [], gangCss: 'assets/gang.css', scripts: { 'code-tabs': '', 'code-tools': '', 'family-filter': '', konami: '', search: '' } },
     photos: new Map(),
     url: (p = '') => `/${p}`,
     patternHref: () => undefined,
@@ -80,9 +80,9 @@ test('le pied de page ne mentionne plus « Inspiré par refactoring.guru »', ()
 
 test('le nom de l’école renvoie vers son site quand school_url est renseigné', () => {
   const out = layout(ctx({ school_url: 'https://www.coda.school/' }), page);
-  assert.match(out, /promo 2028 · <a href="https:\/\/www\.coda\.school\/">Coda Dijon<\/a>/);
+  assert.match(out, /<p><a href="https:\/\/www\.coda\.school\/">Coda Dijon<\/a> - \d{4}<\/p>/);
 });
 
 test('sans school_url, le nom de l’école reste du texte', () => {
-  assert.match(layout(ctx(), page), /promo 2028 · Coda Dijon<\/p>/);
+  assert.match(layout(ctx(), page), /<p>Coda Dijon - \d{4}<\/p>/);
 });

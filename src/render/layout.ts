@@ -29,7 +29,7 @@ const NAV: { id: Section; label: string; path: string }[] = [
 
 /**
  * Badge EcoIndex statique (pas de script tiers ni d'appel d'API à chaque visite, contrairement au badge officiel).
- * La note est celle de site.yaml ; `npm run audit` signale si elle est meilleure que la mesure.
+ * La note est celle de site.yaml ; la CI mesure l'accueil avec GreenIT-Analysis (rapport greenit-report).
  */
 function ecoindexBadge(ctx: RenderContext): SafeHtml | string {
   const eco = ctx.site.ecoindex;
@@ -61,11 +61,16 @@ function socialMeta(ctx: RenderContext, page: PageOptions, fullTitle: string): S
 <meta name="twitter:card" content="summary_large_image">`;
 }
 
-/** Lien de téléchargement du whitepaper, avec format et poids (RGAA 6.1). */
+/**
+ * Lien de téléchargement du whitepaper, avec format et poids (RGAA 6.1). Le lien de l'édition collector
+ * est masqué hors du mode Gang of Coda ; gang.css inverse les deux (aucun JavaScript nécessaire).
+ */
 export function whitePaperLink(ctx: RenderContext, className?: string, label = 'Whitepaper'): SafeHtml | string {
   const wp = ctx.whitePaper;
   if (!wp) return '';
-  return html`<a${attr('class', className)} href="${ctx.url(wp.path)}" type="application/pdf" download>${label} <span class="nowrap">(PDF, ${wp.size})</span></a>${className ? '' : ' · '}`;
+  const link = (edition: string, path: string, text: string, size: string) =>
+    html`<a class="${[className, `whitepaper-link--${edition}`].filter(Boolean).join(' ')}" href="${ctx.url(path)}" type="application/pdf" download>${text} <span class="nowrap">(PDF, ${size})</span></a>`;
+  return html`${link('standard', wp.path, label, wp.size)}${wp.collector ? link('collector', wp.collector.path, `${label} (édition collector)`, wp.collector.size) : ''}`;
 }
 
 const searchIcon = html`<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`;
@@ -85,6 +90,8 @@ ${socialMeta(ctx, page, fullTitle)}
 <link rel="icon" href="${ctx.url('favicon.svg')}" type="image/svg+xml">
 ${ctx.assets.fonts.map((f) => html`<link rel="preload" href="${ctx.url(f)}" as="font" type="font/woff2" crossorigin>`)}
 <link rel="stylesheet" href="${ctx.url(ctx.assets.css)}">
+<link rel="stylesheet" href="${ctx.url(ctx.assets.gangCss)}" id="gang-css" disabled>
+<script type="module" src="${ctx.url(ctx.assets.scripts.konami)}"></script>
 ${(page.scripts ?? []).map((s) => html`<script type="module" src="${ctx.url(s)}"></script>`)}
 </head>
 <body>
@@ -115,9 +122,9 @@ ${page.main}
 </main>
 <footer class="site-footer">
   <div class="container site-footer__inner">
-    ${page.footer ?? html`<p>Fiches écrites par la promo ${site.promo} · ${schoolName(ctx)}</p>`}
+    ${page.footer ?? html`<p>${schoolName(ctx)} - ${String(new Date().getFullYear())}</p>`}
     ${ecoindexBadge(ctx)}
-    <p>${whitePaperLink(ctx)}<a href="${ctx.url('auteurs/')}">À propos</a> · Contenu sous licence <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a></p>
+    <p>Licence <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a></p>
   </div>
 </footer>
 ${ctx.mode === 'development' ? html`<script type="module" src="/__goc/live-reload.js"></script>` : ''}

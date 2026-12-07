@@ -10,7 +10,7 @@ import type { Root as MdRoot, Code, Text, PhrasingContent, RootContent as MdCont
 import type { Root as HastRoot, Element, ElementContent, RootContent as HastContent } from 'hast';
 import type { Diagnostics } from '../errors.ts';
 import { LANGUAGES, resolveLanguage, type CodeHighlighter, type LanguageId } from './highlight.ts';
-import { accessibleSvg, pruneSvg, type DiagramRenderer } from './mermaid.ts';
+import { accessibleSvg, extractSvgStyle, pruneSvg, type DiagramRenderer } from './mermaid.ts';
 
 export interface LinkResolution {
   href?: string;
@@ -35,12 +35,16 @@ export interface RenderedMarkdown {
   html: string;
   toc: TocEntry[];
   usesCodeTabs: boolean;
+  /** Règles CSS des diagrammes, sorties des SVG : à ajouter à la feuille de styles du site. */
+  css: string[];
 }
 
 export interface MarkdownOptions {
   highlighter: CodeHighlighter;
   mermaid: DiagramRenderer;
   resolveLink: (target: string) => LinkResolution | undefined;
+  /** Préfixe les chemins absolus du site (`/images/x.webp`) avec le chemin de base (ex. `/goc/` sur GitHub Pages). */
+  url?: (path: string) => string;
 }
 
 /** Encadrés disponibles via `:::nom` (GOC-12). */
@@ -57,6 +61,7 @@ interface FileData {
   diag: Diagnostics;
   toc?: TocEntry[];
   usesCodeTabs?: boolean;
+  css?: string[];
 }
 
 const lineOf = (data: FileData, node: { position?: { start: { line: number } } | undefined }) =>
@@ -96,6 +101,17 @@ function remarkEscapeHtml() {
       }
       (node as unknown as Text).type = 'text';
       return undefined;
+    });
+  };
+}
+
+/** Images et liens Markdown en chemin absolu (`/dossier/image.webp`) : préfixés par le chemin de base du site. */
+function remarkBaseUrls(options: MarkdownOptions) {
+  return (tree: MdRoot) => {
+    if (!options.url) return;
+    visit(tree, ['image', 'link', 'definition'], (node) => {
+      const n = node as { url: string };
+      if (n.url.startsWith('/') && !n.url.startsWith('//')) n.url = options.url!(n.url);
     });
   };
 }
@@ -240,9 +256,11 @@ function remarkCodeBlocks(options: MarkdownOptions) {
           Object.assign(node, { type: 'codeBlock', data: { hName: 'pre', hProperties: {}, hChildren: [txt(node.value)] } });
           return;
         }
+        const { svg, rules } = extractSvgStyle(accessibleSvg(pruneSvg(result.svg)));
+        (data.css ??= []).push(...rules);
         Object.assign(node, {
           type: 'codeBlock',
-          data: { hName: 'figure', hProperties: { className: ['diagram'] }, hChildren: [{ type: 'raw', value: accessibleSvg(pruneSvg(result.svg)) }] },
+          data: { hName: 'figure', hProperties: { className: ['diagram'] }, hChildren: [{ type: 'raw', value: svg }] },
         });
       });
     }
@@ -365,6 +383,7 @@ export function createMarkdownRenderer(options: MarkdownOptions) {
     .use(remarkDirective)
     .use(remarkEscapeHtml)
     .use(remarkCallouts)
+    .use(remarkBaseUrls, options)
     .use(remarkWikiLinks, options)
     .use(remarkCodeBlocks, options)
     .use(remarkRehype)
@@ -376,7 +395,7 @@ export function createMarkdownRenderer(options: MarkdownOptions) {
       const fileData: FileData = { ctx, diag };
       const result = await processor.process({ value: markdown, path: ctx.file, data: fileData as never });
       const data = result.data as unknown as FileData;
-      return { html: String(result.value).trim(), toc: data.toc ?? [], usesCodeTabs: data.usesCodeTabs ?? false };
+      return { html: String(result.value).trim(), toc: data.toc ?? [], usesCodeTabs: data.usesCodeTabs ?? false, css: data.css ?? [] };
     },
   };
 }

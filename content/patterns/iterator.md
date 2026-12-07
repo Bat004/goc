@@ -1,6 +1,6 @@
 ---
 id: iterator
-number: 15
+number: 16
 symbol: It
 name: Iterator
 name_fr: Itérateur

@@ -34,7 +34,6 @@ const PAIRS: [string, string, string][] = [
   ['white', 'ink', 'tuiles Comportement'],
   ['on-dark-muted', 'ink', 'sous-titres sur fond sombre'],
   ['lime', 'ink', 'numéros des tuiles Comportement'],
-  ['ghost', 'white', 'élément hors catalogue'],
 ];
 
 for (const [fg, bg, usage] of PAIRS) {
@@ -56,3 +55,33 @@ test('le focus (accent) se distingue du fond à 3:1 au moins', () => {
   assert.ok(contrast(token('accent'), token('white')) >= 3);
   assert.ok(contrast(token('accent'), token('soft')) >= 3);
 });
+
+/* Mode Gang of Coda (Konami Code) : les tokens redéfinis dans gang.css pour le fond sombre. */
+const gangCss = readFileSync(new URL('../src/styles/gang.css', import.meta.url), 'utf8');
+const gangBlock = /html\.gang \{([\s\S]*?)\}/.exec(gangCss)?.[1] ?? '';
+const gang = (name: string) => {
+  const m = new RegExp(`--${name}:\\s*(#[0-9A-Fa-f]{6})`).exec(gangBlock);
+  return m ? m[1]! : token(name);
+};
+
+const GANG_PAIRS: [string, string, string][] = [
+  ['ink', 'gang-night', 'texte principal sur la nuit'],
+  ['ink', 'gang-dusk', 'texte principal en bas du dégradé'],
+  ['ink-2', 'gang-dusk', 'texte secondaire en bas du dégradé'],
+  ['muted', 'gang-dusk', 'métadonnées en bas du dégradé'],
+  ['muted', 'soft', 'métadonnées sur les panneaux'],
+  ['ink-2', 'white', 'texte des cartes'],
+  ['accent', 'gang-dusk', 'liens survolés et puces'],
+  ['accent', 'white', 'liens survolés sur les cartes'],
+  ['lime', 'gang-dusk', 'numéros et surtitres lime'],
+  ['lime', 'soft', 'surtitres lime sur les panneaux'],
+  ['gang-dark-text', 'lime', 'boutons et surlignage'],
+  ['gang-dark-text', 'gang-pink', 'avatars et étiquettes roses'],
+];
+
+for (const [fg, bg, usage] of GANG_PAIRS) {
+  test(`contraste AA, mode Gang : ${usage} (--${fg} sur --${bg})`, () => {
+    const ratio = contrast(gang(fg), gang(bg));
+    assert.ok(ratio >= 4.5, `${ratio.toFixed(2)}:1 < 4,5:1`);
+  });
+}

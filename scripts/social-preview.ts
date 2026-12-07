@@ -1,9 +1,12 @@
+/// <reference lib="dom" />
 /**
  * Génère le visuel de partage 1280×640 (README + Open Graph) : public/social-preview.png
  *
  * « Plaquette » composée en HTML aux couleurs du site, avec une vraie capture mobile de la fiche
  * Strategy. Prérequis : `npm run build` (le script photographie dist/).
  * Usage : npm run social-preview
+ *         npm run social-preview -- --gang   → public/social-preview-gang.png, aux couleurs du mode
+ *         Gang of Coda (easter egg du Konami Code), capture mobile comprise.
  */
 import { access, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -23,6 +26,36 @@ import { escapeHtml } from '../src/render/html.ts';
 const config = { ...loadConfig(), mode: 'production' as const };
 const SHOWCASE = ['builder', 'prototype', 'adapter', 'decorator', 'observer', 'strategy'];
 const SCREEN_PAGE = 'patterns/strategy/';
+const GANG = process.argv.includes('--gang');
+const OUT_FILE = GANG ? SOCIAL_IMAGE.path.replace(/\.png$/, '-gang.png') : SOCIAL_IMAGE.path;
+
+/** Plaquette du mode Gang : coucher de soleil, titres en italique à ombre rose, tuiles de l'affiche. */
+const GANG_CSS = `
+body {
+  background:
+    radial-gradient(ellipse 70% 55% at 80% 100%, rgba(255, 154, 77, .45), transparent 70%),
+    radial-gradient(ellipse 60% 60% at 75% 35%, rgba(255, 107, 181, .35), transparent 65%),
+    linear-gradient(180deg, #1A0B33 0%, #2A0E52 45%, #4A1066 80%, #6B1A6E 100%);
+}
+body::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 10px;
+  background: linear-gradient(90deg, #FF6BB5, #FF9A4D, #DDF849);
+}
+.badge {
+  display: inline-block; margin-left: 18px; padding: 5px 14px; border-radius: 999px; transform: rotate(-3deg); vertical-align: 4px;
+  background: #FF6BB5; color: #1E0D39; font-size: 15px; letter-spacing: .14em;
+}
+h1 { font-style: italic; text-shadow: 7px 7px 0 #FF6BB5; }
+h1 mark { text-shadow: none; box-shadow: 7px 7px 0 #FF6BB5; }
+.pitch strong { color: #DDF849; }
+.fam-behavioral { background: #1A0B33; border-color: #FF6BB5; }
+.phone { box-shadow: 0 0 0 3px #DDF849, 0 0 60px rgba(255, 107, 181, .55), 0 30px 80px rgba(0, 0, 0, .55); }
+.screen { background: #1A0B33; }
+.status { color: #fff; }
+.status i { border-color: #fff; }
+.status i::after { background: #fff; }
+.url { color: #EEE6FB; }
+`;
 
 try {
   await access(join(config.outDir, SCREEN_PAGE, 'index.html'));
@@ -54,7 +87,16 @@ const browser = await chromium.launch();
 try {
   // 1. Vraie capture mobile de la fiche (iPhone 14 : 390×844, écran Retina).
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  if (GANG) {
+    // Le mode est mémorisé dans localStorage : la page s'ouvre directement en mode Gang, sans musique.
+    await phone.addInitScript(() => localStorage.setItem('goc-gang', '1'));
+  }
   await phone.goto(origin + SCREEN_PAGE, { waitUntil: 'networkidle' });
+  if (GANG) {
+    await phone.waitForFunction(() => document.documentElement.classList.contains('gang'));
+    await phone.addStyleTag({ content: '.gang-bar { display: none !important; }' });
+    await phone.waitForLoadState('networkidle');
+  }
   await phone.evaluate(() => document.fonts.ready);
   const screen = (await phone.screenshot({ type: 'png' })).toString('base64');
 
@@ -71,7 +113,7 @@ try {
   const page = await browser.newPage({ viewport: { width: SOCIAL_IMAGE.width, height: SOCIAL_IMAGE.height }, deviceScaleFactor: 1 });
   await page.setContent(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>
 @font-face { font-family: 'DM Sans'; font-weight: 300 700; src: url(data:font/woff2;base64,${dmSans}) format('woff2'); }
-@font-face { font-family: 'Space Grotesk', sans-serif; font-weight: 400 700; src: url(data:font/woff2;base64,${spaceGrotesk}) format('woff2'); }
+@font-face { font-family: 'Space Grotesk'; font-weight: 400 700; src: url(data:font/woff2;base64,${spaceGrotesk}) format('woff2'); }
 * { box-sizing: border-box; margin: 0; }
 body {
   width: 1280px; height: 640px; overflow: hidden; position: relative; color: #fff;
@@ -117,9 +159,10 @@ h1 mark { background: #DDF849; color: #1E0D39; padding: 0 14px; border-radius: 1
 .status i { display: inline-block; width: 24px; height: 11px; border: 1.5px solid #1E0D39; border-radius: 3px; position: relative; }
 .status i::after { content: ''; position: absolute; inset: 1.5px 5px 1.5px 1.5px; background: #1E0D39; border-radius: 1px; }
 .island { position: absolute; top: 11px; left: 50%; width: 96px; height: 28px; margin-left: -48px; border-radius: 20px; background: #0B0418; }
+${GANG ? GANG_CSS : ''}
 </style></head><body>
   <div class="left">
-    <p class="kicker">${escapeHtml(s.school)} · promo ${escapeHtml(s.promo)}</p>
+    <p class="kicker">${escapeHtml(s.school)} · promo ${escapeHtml(s.promo)}${GANG ? '<span class="badge">Mode Gang</span>' : ''}</p>
     <p class="logo">GoC<b>_</b></p>
     <h1>Gang of <mark>Coda</mark></h1>
     <p class="pitch"><strong>${catalogue.all.length} design patterns</strong> en ${families} familles, expliqués par les étudiant·es : problème, solution, <strong>diagramme UML</strong> et <strong>code</strong> en TypeScript, Java, C# et Python.</p>
@@ -133,7 +176,7 @@ h1 mark { background: #DDF849; color: #1E0D39; padding: 0 14px; border-radius: 1
 
   // 3. Compression (palette PNG) : nette pour le README, légère pour le partage.
   const png = await sharp(raw).png({ palette: true, quality: 90, effort: 10 }).toBuffer();
-  const out = join(config.publicDir, SOCIAL_IMAGE.path);
+  const out = join(config.publicDir, OUT_FILE);
   await writeFile(out, png);
   console.log(`✔ ${out} (${SOCIAL_IMAGE.width}×${SOCIAL_IMAGE.height}, ${Math.round(png.length / 1024)} Ko)`);
 } finally {

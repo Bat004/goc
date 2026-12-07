@@ -31,10 +31,12 @@ test('le build de production produit un site statique, sans les brouillons', { t
   const r = await buildWith(async () => {});
   assert.equal(r.code, 0, r.output);
   await access(join(r.out, 'patterns', 'strategy', 'index.html'));
+  const fiche = await readFile(join(r.out, 'patterns', 'strategy', 'index.html'), 'utf8');
+  assert.match(fiche, /<script type="module" src="\/assets\/code-tools\.[0-9a-f]+\.js"><\/script>/, 'outils Copier / Plein écran chargés sur les fiches');
   await assert.rejects(access(join(r.out, 'patterns', 'observer', 'index.html')));
 });
 
-test('le build produit le whitepaper PDF et le propose au téléchargement', { timeout: 120_000 }, async () => {
+test('le build produit le whitepaper PDF et le propose au téléchargement', { timeout: 120_000 }, async (t) => {
   const r = await buildWith(async () => {});
   assert.equal(r.code, 0, r.output);
   const pdf = await readFile(join(r.out, 'gang-of-coda-whitepaper-design-patterns.pdf'));
@@ -42,8 +44,13 @@ test('le build produit le whitepaper PDF et le propose au téléchargement', { t
   const raw = pdf.toString('latin1');
   assert.match(raw, /\/Outlines/, 'signets du PDF');
   assert.match(raw, /\/Dest/, 'liens internes du PDF');
+  const collector = await readFile(join(r.out, 'gang-of-coda-whitepaper-design-patterns-collector.pdf'));
+  assert.equal(collector.subarray(0, 5).toString(), '%PDF-', 'édition collector (mode Gang of Coda)');
   const home = await readFile(join(r.out, 'index.html'), 'utf8');
-  assert.match(home, /href="\/gang-of-coda-whitepaper-design-patterns\.pdf" type="application\/pdf" download>[^<]*<span class="nowrap">\(PDF, \d+ Ko\)/);
+  const buttons = home.match(/<a class="button button--lime whitepaper-link--[^"]*"[^>]*>.*?<\/a>/gs);
+  assert.equal(buttons?.length, 2, 'boutons de téléchargement du whitepaper (standard et collector)');
+  // Le poids du PDF varie d'un build à l'autre : on le neutralise pour un snapshot stable.
+  t.assert.snapshot(buttons.map((b) => b.replace(/\(PDF, [^)]+\)/, '(PDF, <poids>)')));
 });
 
 test('un YAML invalide fait échouer le build (code ≠ 0) en citant fichier et ligne', { timeout: 120_000 }, async () => {

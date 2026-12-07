@@ -16,6 +16,7 @@
     "test": "node --test \"test/**/*.test.ts\"",
     "check-links": "node scripts/check-links.ts",
     "audit": "node scripts/audit.ts",
+    "serve": "node scripts/serve.ts",
     "new-pattern": "node src/new-pattern.ts",
     "social-preview": "node scripts/social-preview.ts"
   },

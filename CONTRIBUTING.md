@@ -16,7 +16,7 @@ En proposant une pull request, vous acceptez que votre contribution soit diffus�
 2. **Créer ou reprendre la fiche**
    - nouvelle fiche : `npm run new-pattern observer` (copie le modèle commenté `content/patterns/_template.md`) ;
    - fiche existante en brouillon : ouvrez `content/patterns/observer.md`.
-3. **S'ajouter comme auteur·rice** dans `content/authors.yaml` (photo facultative dans `content/authors/photos/`), puis citer son `id` dans le champ `authors` de la fiche.
+3. **S'ajouter comme auteur·rice** dans `content/authors.yaml` (photo facultative dans `content/authors/photos/`, en JPEG de 600 px de large, moins de 300 Ko), puis citer son `id` dans le champ `authors` de la fiche.
 4. **Prévisualiser** avec `npm run dev` : http://localhost:4321, rechargement automatique, brouillons visibles.
 5. **Publier** : passez `status: draft` à `status: published`.
 6. **Vérifier** : `npm test && npm run build && npm run check-links && npm run audit`.

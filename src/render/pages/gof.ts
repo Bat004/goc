@@ -15,20 +15,7 @@ interface GridItem {
   intent: string;
   number?: number;
   pattern?: Pattern;
-  ghost?: boolean;
 }
-
-/** Interprète : classé par le GoF mais hors du catalogue de la base (comme refactoring.guru). */
-const INTERPRETER: GridItem = {
-  key: 'interpreter',
-  family: 'behavioral',
-  scope: 'class',
-  symbol: 'In',
-  name: 'Interpreter',
-  nameFr: 'Interprète',
-  intent: 'Représenter la grammaire d’un petit langage et en interpréter les phrases.',
-  ghost: true,
-};
 
 const ROWS: Record<Scope, { label: string; hint: string }> = {
   class: { label: 'Classe', hint: 'Héritage, relations statiques' },
@@ -36,9 +23,6 @@ const ROWS: Record<Scope, { label: string; hint: string }> = {
 };
 
 function why(item: GridItem): string {
-  if (item.ghost) {
-    return 'Portée classe : la grammaire est codée dans une hiérarchie de classes. Comme refactoring.guru, la base le laisse de côté, car il sert surtout à écrire des interpréteurs et des compilateurs.';
-  }
   return item.scope === 'class'
     ? 'Portée classe : la relation passe par l’héritage, elle est donc fixée à la compilation.'
     : 'Portée objet : la relation passe par la composition, elle peut donc changer pendant l’exécution.';
@@ -64,10 +48,9 @@ export function renderGof(ctx: RenderContext): string {
       });
     }
   }
-  items.push(INTERPRETER);
   const featuredKey = (ctx.site.featured && catalogue.get(ctx.site.featured.id)?.id) ?? items[0]?.key;
 
-  const element = (item: GridItem): SafeHtml => html`<li><a class="element ${item.ghost ? 'element--ghost' : familyClass(item.family)}" href="#detail-${item.key}">
+  const element = (item: GridItem): SafeHtml => html`<li><a class="element ${familyClass(item.family)}" href="#detail-${item.key}">
       <span class="element__num" aria-hidden="true">${item.number ? pad(item.number) : '—'}</span>
       <span class="element__symbol" aria-hidden="true">${item.symbol}</span>
       <span class="element__name">${item.name}</span>
@@ -101,7 +84,7 @@ export function renderGof(ctx: RenderContext): string {
     const authors = p ? catalogue.authorsOf(p) : [];
     return html`<section class="detail${item.key === featuredKey ? ' detail--default' : ''}" id="detail-${item.key}" tabindex="-1" aria-labelledby="detail-${item.key}-titre">
       <div class="detail__head">
-        <span class="detail__symbol ${item.ghost ? 'element--ghost' : familyClass(item.family)}" aria-hidden="true">${item.symbol}</span>
+        <span class="detail__symbol ${familyClass(item.family)}" aria-hidden="true">${item.symbol}</span>
         <div>
           <h2 class="detail__title" id="detail-${item.key}-titre">${item.name}</h2>
           <p class="detail__fr">en français : ${item.nameFr}</p>
@@ -110,7 +93,6 @@ export function renderGof(ctx: RenderContext): string {
       <ul class="chips" aria-label="Classement">
         <li>${FAMILY_LABELS[item.family].name}</li>
         <li>Portée : ${SCOPE_LABELS[item.scope]}</li>
-        ${item.ghost ? html`<li>Hors catalogue</li>` : ''}
       </ul>
       <div>
         <h3 class="detail__label">Intention</h3>
@@ -123,7 +105,7 @@ export function renderGof(ctx: RenderContext): string {
       ${authors.length > 0
         ? html`<p class="detail__author">Fiche rédigée par ${authorList(ctx, authors)}</p>`
         : ''}
-      ${href ? html`<a class="button" href="${href}">Lire la fiche ${p!.name}<span aria-hidden="true">→</span></a>` : !item.ghost ? html`<p class="meta">Fiche à venir.</p>` : ''}
+      ${href ? html`<a class="button" href="${href}">Lire la fiche ${p!.name}<span aria-hidden="true">→</span></a>` : html`<p class="meta">Fiche à venir.</p>`}
     </section>`;
   };
 
@@ -137,7 +119,6 @@ export function renderGof(ctx: RenderContext): string {
     <div class="gof__table" role="region" aria-label="Grille portée × intention" tabindex="0">
       ${table}
       <ul class="legend legend--small" aria-label="Légende">
-        <li><span class="legend__swatch legend__swatch--ghost" aria-hidden="true"></span>Hors catalogue (Interprète)</li>
         <li><span class="legend__swatch fam-structural" aria-hidden="true"></span>Adaptateur existe en version classe et objet</li>
       </ul>
     </div>

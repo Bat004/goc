@@ -1,0 +1,6 @@
+exports[`le build produit le whitepaper PDF et le propose au téléchargement 1`] = `
+[
+  "<a class=\\"button button--lime whitepaper-link--standard\\" href=\\"/gang-of-coda-whitepaper-design-patterns.pdf\\" type=\\"application/pdf\\" download>Télécharger le whitepaper <span class=\\"nowrap\\">(PDF, <poids>)</span></a>",
+  "<a class=\\"button button--lime whitepaper-link--collector\\" href=\\"/gang-of-coda-whitepaper-design-patterns-collector.pdf\\" type=\\"application/pdf\\" download>Télécharger le whitepaper (édition collector) <span class=\\"nowrap\\">(PDF, <poids>)</span></a>"
+]
+`;

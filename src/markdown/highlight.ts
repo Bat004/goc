@@ -40,12 +40,14 @@ export async function createCodeHighlighter(): Promise<CodeHighlighter> {
         theme: 'coda',
         transformers: [
           {
-            code(node) {
-              // Une ligne vide n'a pas besoin de son <span> : le retour à la ligne suffit.
-              node.children = node.children.filter((c) => !(c.type === 'element' && c.children.length === 0 && String(c.properties.class ?? c.properties.className) === 'line'));
+            pre(node) {
+              // Fond et couleur du bloc : dans la feuille de styles (CODE_CSS), pas en attribut style.
+              delete node.properties.style;
             },
+            // Chaque ligne, même vide, garde son <span class="line"> : il porte le numéro de ligne (compteur CSS).
             line(node, line) {
               compactLine(node);
+              externalizeTokenStyles(node);
               if (highlightedLines.has(line)) this.addClassToHast(node, 'highlighted');
             },
           },
@@ -53,6 +55,52 @@ export async function createCodeHighlighter(): Promise<CodeHighlighter> {
       });
     },
   };
+}
+
+/**
+ * Styles de tokens du thème Coda → classes CSS courtes (une par couleur, plus gras et italique).
+ * La feuille correspondante (CODE_CSS) est ajoutée à site.css au build : une fois en cache, au lieu
+ * d'un attribut style répété sur chaque token.
+ */
+const c = CODA_CODE_COLORS;
+const COLOR_CLASSES = new Map<string, string>([
+  [c.keyword, 'tk'],
+  [c.string, 'ts'],
+  [c.number, 'tn'],
+  [c.type, 'tt'],
+  [c.comment, 'tc'],
+].map(([color, cls]) => [color!.toLowerCase(), cls!]));
+
+export const CODE_CSS = [
+  `.shiki{background-color:${c.background};color:${c.foreground}}`,
+  ...[...COLOR_CLASSES].map(([color, cls]) => `.shiki .${cls}{color:${color}}`),
+  '.shiki .tb{font-weight:bold}',
+  '.shiki .ti{font-style:italic}',
+].join('\n');
+
+/** Classes équivalentes à un style de token, ou undefined s'il contient autre chose (il reste alors en ligne). */
+export function tokenClasses(style: string): string[] | undefined {
+  const classes: string[] = [];
+  for (const decl of style.split(';').map((d) => d.trim().toLowerCase()).filter(Boolean)) {
+    const [prop, value] = decl.split(':').map((x) => x.trim());
+    if (prop === 'color' && value === c.foreground.toLowerCase()) continue; // hérité du <pre>
+    else if (prop === 'color' && COLOR_CLASSES.has(value!)) classes.push(COLOR_CLASSES.get(value!)!);
+    else if (prop === 'font-weight' && value === 'bold') classes.push('tb');
+    else if (prop === 'font-style' && value === 'italic') classes.push('ti');
+    else return undefined;
+  }
+  return classes;
+}
+
+/** Remplace l'attribut style de chaque token par ses classes. */
+export function externalizeTokenStyles(line: Element): void {
+  for (const child of line.children) {
+    if (child.type !== 'element' || child.properties.style === undefined) continue;
+    const classes = tokenClasses(String(child.properties.style));
+    if (!classes) continue;
+    delete child.properties.style;
+    if (classes.length) child.properties.className = classes;
+  }
 }
 
 const DEFAULT_STYLE = `color:${CODA_CODE_COLORS.foreground}`.toLowerCase();

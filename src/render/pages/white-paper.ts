@@ -8,6 +8,8 @@ import { familyClass, formatDate, pad, SCOPE_LABELS, symbolChip } from '../compo
 /** Whitepaper PDF : toutes les fiches publiées en un seul document, généré au build. */
 export const WHITE_PAPER = {
   path: 'gang-of-coda-whitepaper-design-patterns.pdf',
+  /** Édition collector : le même contenu aux couleurs du mode Gang of Coda (Konami Code). */
+  collectorPath: 'gang-of-coda-whitepaper-design-patterns-collector.pdf',
   title: 'Whitepaper : les design patterns',
 } as const;
 
@@ -110,7 +112,47 @@ a { color: var(--accent); }
 export interface WhitePaperOptions {
   /** Date de génération affichée en couverture (AAAA-MM-JJ). */
   date: string;
+  /** Édition collector : styles du mode Gang of Coda (gang.css) et couverture coucher de soleil. */
+  collector?: boolean;
 }
+
+/** Couleur du pied de page imprimé par Chromium (hors du document, donc hors CSS). */
+export const footerColor = (collector?: boolean) => (collector ? '#CDBFE6' : '#5E5670');
+
+/**
+ * Impression de l'édition collector, par-dessus PRINT_CSS et gang.css. Le fond nuit est peint par la page
+ * (marges comprises) grâce à @page ; le contenu garde les contrastes vérifiés du mode Gang.
+ */
+const COLLECTOR_CSS = `
+@page { background: #1A0B33; }
+html.gang body { background: #1A0B33; }
+html.gang a { color: var(--lime); }
+html.gang .cover {
+  position: relative;
+  background: linear-gradient(180deg, #1A0B33 0%, #2A0E52 45%, #4A1066 78%, #6B1A6E 100%);
+  color: #FFFFFF;
+}
+html.gang .cover::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 16mm; height: 4mm;
+  background: linear-gradient(90deg, var(--gang-pink), var(--gang-orange), var(--lime));
+}
+html.gang .cover__collector {
+  display: inline-block; margin-top: 2rem; padding: 6px 16px; border-radius: 999px; transform: rotate(-3deg);
+  background: var(--gang-pink); color: var(--gang-dark-text);
+  font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+}
+html.gang .cover__title { font-style: italic; text-shadow: 6px 6px 0 var(--gang-pink); }
+html.gang .cover__title mark { color: var(--gang-dark-text); text-shadow: none; box-shadow: 6px 6px 0 var(--gang-pink); }
+html.gang .cover__lead, html.gang .cover__meta { color: #EEE6FB; }
+html.gang .cover__meta { padding-bottom: 10mm; }
+html.gang .cover a { color: #FFFFFF; }
+html.gang .book-h1 { font-style: italic; text-shadow: 4px 4px 0 var(--gang-pink); }
+html.gang .book-contents__family { border-color: var(--lime); }
+html.gang .book-contents__name { color: #FFFFFF; }
+html.gang .book-contents__family .legend__swatch { border-color: #FFFFFF; }
+html.gang .article-hero { border-color: var(--line-2); }
+html.gang .code pre { box-shadow: 0 0 0 1px var(--line-2); }
+`;
 
 /** Document HTML imprimé en PDF par Chromium. Il n'est pas publié tel quel sur le site. */
 export function renderWhitePaper(ctx: RenderContext, bodies: Map<string, RenderedMarkdown>, options: WhitePaperOptions): string {
@@ -139,6 +181,7 @@ export function renderWhitePaper(ctx: RenderContext, bodies: Map<string, Rendere
     <p class="cover__kicker">${site.school} · promo ${site.promo}</p>
     <p class="cover__logo" aria-hidden="true">GoC<b>_</b></p>
     <h1 class="cover__title" id="couverture">Whitepaper<br><mark>Design Patterns</mark></h1>
+    ${options.collector ? html`<p class="cover__collector">Édition collector</p>` : ''}
     <p class="cover__lead">${site.description}</p>
     <ul class="cover__tiles" aria-label="Fiches de ce whitepaper">
       ${articles.map((p) => html`<li class="${familyClass(p.family)}"><span class="cover__num">${pad(p.number)}</span><span class="cover__sym">${p.symbol}</span><span class="sr-only">${p.name}</span></li>`)}
@@ -231,14 +274,15 @@ export function renderWhitePaper(ctx: RenderContext, bodies: Map<string, Rendere
   };
 
   const doc = html`<!doctype html>
-<html lang="fr">
+<html lang="fr"${options.collector ? html` class="gang"` : ''}>
 <head>
 <meta charset="utf-8">
-<title>${WHITE_PAPER.title} · ${site.title}</title>
+<title>${WHITE_PAPER.title}${options.collector ? ' (édition collector)' : ''} · ${site.title}</title>
 <meta name="description" content="${site.description}">
 <meta name="author" content="${site.title}, ${site.school}">
 <link rel="stylesheet" href="${ctx.url(ctx.assets.css)}">
-<style>${unsafeRaw(PRINT_CSS)}</style>
+${options.collector ? html`<link rel="stylesheet" href="${ctx.url(ctx.assets.gangCss)}">` : ''}
+<style>${unsafeRaw(PRINT_CSS)}${options.collector ? unsafeRaw(COLLECTOR_CSS) : ''}</style>
 </head>
 <body>
 <main>
